@@ -124,7 +124,7 @@ body[data-view]:not([data-view="chat"]) #existMascot{display:none}
 </style></head>
 <body>
 <header>
-  <div class="logo"><div class="mark">E</div>
+  <div class="logo"><div class="mark"><img src="logo.png" alt="Exist" style="width:38px;height:38px;object-fit:contain;border-radius:50%"></div>
     <div><h1>Exist <span>AI</span></h1><div class="sub">Image • Video • Voice • Music • Chat — all in one app</div></div>
   </div>
   <span class="badge">♾️ Unlimited local features • No login • Free</span>
@@ -499,41 +499,148 @@ function addMsgImage(src,caption){
   d.appendChild(img);if(caption)d.appendChild(document.createTextNode(caption));
   $("chatBox").appendChild(d);d.scrollIntoView({behavior:"smooth",block:"end"});return d;
 }
-async function askAI(q){
+/* Multi-endpoint free AI: Pollinations classic (several models), Pollinations gen,
+   OpenAI-compatible POST, LLM7. Error/rate-limit bodies are rejected, never shown. */
+function validAIText(t,allowHtml){
+  if(!t)return null; t=String(t).trim();
+  if(t.length<2)return null;
+  if(!allowHtml && /^<!DOCTYPE|^<html/i.test(t))return null;
+  if(/Free limit reached|Invalid model or alias|API key is required|insufficient_quota|quota_exceeded|rate.?limit|Please wait \d+ seconds|isn't on the Classic API|UNAUTHORIZED|BAD_REQUEST/i.test(t))return null;
+  if(t.startsWith("{")){try{const j=JSON.parse(t);
+    if(j&&j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)return validAIText(j.choices[0].message.content,allowHtml);
+    if(j&&(j.success===false||j.error))return null;
+  }catch(e){}}
+  return t;
+}
+async function fetchAI(url,opts,ms,allowHtml){
+  const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),ms);
+  try{const r=await fetch(url,Object.assign({},opts||{},{signal:ctl.signal}));
+    const t=await r.text(); if(!r.ok)return null; return validAIText(t,allowHtml);
+  }catch(e){return null;}finally{clearTimeout(to);}
+}
+const sleepMs=ms=>new Promise(r=>setTimeout(r,ms));
+async function askAI(q,onStatus){
   const code=detectLang(q);
-  if(typeof askWithOwnKey==="function"){const own=await askWithOwnKey(q,code);if(own)return own;}
-  try{
-    const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),12000);
-    const mem=(typeof existMemoryText==="function")?existMemoryText():"";
-    const deep=($("deepThink")&&$("deepThink").checked)?" Think step by step carefully, check your reasoning, then give a clear final answer.":" Reply briefly and warmly.";
-    const r=await fetch("https://text.pollinations.ai/"+encodeURIComponent("You are Exist, a helpful assistant."+mem+" The user is writing in "+langName(code)+". Reply ONLY in "+langName(code)+"."+deep+" User: "+q),{signal:ctl.signal});
-    clearTimeout(to);
-    if(r.ok){const t=(await r.text()).trim();if(t&&t.length>2)return t;}
-  }catch(e){}
+  if(typeof askWithOwnKey==="function"){try{const own=await askWithOwnKey(q,code);if(own)return own;}catch(e){}}
+  const mem=(typeof existMemoryText==="function")?existMemoryText():"";
+  const deep=($("deepThink")&&$("deepThink").checked)?" Think step by step carefully, check your reasoning, then give a clear final answer.":" Reply briefly and warmly.";
+  const prompt="You are Exist, a helpful AI assistant created for Rahat Foysal Mirza. Your company/app name is Exist and your owner is Rahat."+mem+" The user is writing in "+langName(code)+". Reply ONLY in "+langName(code)+", naturally, like a real conversation."+deep+" User: "+q;
+  const enc=encodeURIComponent(prompt);
+  const allowHtml=/HTML|website|web app/i.test(q);
+  const post=(url,body)=>({method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  const attempts=[
+    ["Pollinations ovh-reasoning",()=>fetchAI("https://text.pollinations.ai/"+enc+"?model=ovh-reasoning",null,25000,allowHtml)],
+    ["Pollinations openai-fast",()=>fetchAI("https://text.pollinations.ai/"+enc+"?model=openai-fast",null,25000,allowHtml)],
+    ["Pollinations gen",()=>fetchAI("https://gen.pollinations.ai/text/"+enc,null,25000,allowHtml)],
+    ["Pollinations POST",()=>fetchAI("https://text.pollinations.ai/openai",post(null,{model:"openai-fast",messages:[{role:"user",content:prompt}]}),25000,allowHtml)],
+    ["LLM7",()=>fetchAI("https://api.llm7.io/v1/chat/completions",post(null,{model:"default",messages:[{role:"user",content:prompt}]}),20000,allowHtml)],
+    ["Pollinations default",()=>fetchAI("https://text.pollinations.ai/"+enc,null,25000,allowHtml)]
+  ];
+  const deadline=Date.now()+70000;
+  for(let round=0;round<2;round++){
+    for(let i=0;i<attempts.length;i++){
+      if(Date.now()>deadline)return null;
+      if(onStatus)onStatus("Exist is typing… online AI চেষ্টা করছি ("+attempts[i][0]+(round?", আবার":"")+")");
+      const t=await attempts[i][1]();
+      if(t)return t;
+      await sleepMs(round?2500:700);
+    }
+    if(round===0){if(onStatus)onStatus("Exist is typing… free service ব্যস্ত, আবার চেষ্টা করছি");await sleepMs(4000);}
+  }
   return null;
 }
 function askChip(t){$("chatIn").value=t;sendChat();}
+let _localTurn=0,_lastLocal="";
+function pickLocal(arr){let v=arr[_localTurn%arr.length];if(v===_lastLocal&&arr.length>1)v=arr[(_localTurn+1)%arr.length];_localTurn++;_lastLocal=v;return v;}
+function localMath(q){
+  const m=String(q).replace(/,/g,"").match(/-?\d+(?:\.\d+)?\s*(?:[+\-*/x×÷^%]\s*-?\d+(?:\.\d+)?\s*)+/);
+  if(!m)return null;
+  const expr=m[0].replace(/[x×]/gi,"*").replace(/÷/g,"/").replace(/\^/g,"**").trim();
+  if(!/^[\d+\-*/.()%\s*]+$/.test(expr))return null;
+  try{const v=Function('"use strict";return('+expr+')')();
+    if(typeof v==="number"&&isFinite(v))return m[0].trim()+" = "+(Math.round(v*1e10)/1e10);}catch(e){}
+  return null;
+}
 function localReply(q){
-  const s=q.toLowerCase();
-  if(/তুমি কে|who are you|তোমার নাম/.test(s))return "আমি Exist — রাহাত ফয়সাল মির্জার নিজের AI অ্যাপ। চ্যাট, ছবি, ভিডিও, মিউজিক, ভয়েস, লেখা সব এক জায়গায়, আনলিমিটেড লোকাল ফিচারসহ।";
-  if(/মোটিভেশন|motivat|হতাশ|কষ্ট/.test(s))return "মনে রেখো রাহাত — আজকের কষ্টই আগামীকালের শক্তি। ছোট ছোট পদক্ষেপই বড় সফলতা আনে। থেমো না, এগিয়ে যাও। 💪";
-  if(/ব্যবসা|business|আইডিয়া|idea/.test(s))return "ব্যবসার আইডিয়া:\n1) বাসায় বাসায় গ্রোসারি ডেলিভারি (Apon Super Shop)\n2) অনলাইন গ্যাজেট শপ (টঙ দোকান)\n3) ইভেন্ট সার্ভিস (উৎসব)\n4) ছোট ব্যবসার জন্য AI সার্ভিস\nযেকোনো একটা নিয়ে বিস্তারিত চাইলে বলো।";
+  const s=String(q||"").toLowerCase().trim();
+  const bn=/[\u0980-\u09FF]/.test(q);
+  const math=localMath(q); if(math)return math;
+  if(/কোম্পানির নাম|company.*name|কোন কোম্পানি|কার কোম্পানি|তোমার কোম্পানি/.test(s))
+    return "আমার কোম্পানি / অ্যাপের নাম Exist। আমি রাহাত ফয়সাল মির্জার নিজের AI অ্যাপ।";
+  if(/মালিক|owner|কে বানিয়েছে|কে তৈরি|কার তৈরি|who made|who created|founder/.test(s))
+    return "আমার মালিক ও তৈরি করেছেন রাহাত ফয়সাল মির্জা। আমি তাঁর নিজের AI অ্যাপ — Exist।";
+  if(/কি বুঝেছো|কী বুঝেছো|কি বুঝলে|কী বুঝলে|বুঝেছো কি|বুঝেছ কি|ki bujh|what did you understand/.test(s))
+    return pickLocal(["বুঝেছি রাহাত — তুমি আমার সঙ্গে স্বাভাবিকভাবে কথা বলতে চাও, আর আমি যেন ঠিকঠাক উত্তর দিই। বলো, এখন কী জানতে চাও?",
+      "হ্যাঁ, বুঝেছি। তুমি প্রশ্ন করবে, আমি Exist হিসেবে উত্তর দেব। পরের প্রশ্নটা করো।",
+      "বুঝেছি। আগের উত্তরটা একঘেয়ে হয়ে গিয়েছিল, সেটা ঠিক করছি। এখন বলো কী সাহায্য লাগবে?"]);
+  if(/কেমন আছো|কেমন আছ|কেমন আছেন|how are you|kemon acho|কি খবর|কী খবর/.test(s))
+    return pickLocal(["ভালো আছি রাহাত, ধন্যবাদ! 😊 তুমি কেমন আছো? আজ কী বানাতে চাও — ছবি, ভিডিও, নাকি কোনো লেখা?",
+      "আলহামদুলিল্লাহ, ভালো আছি। তুমি কেমন আছো রাহাত?",
+      "ভালো আছি! তোমার সঙ্গে কথা বলতে ভালো লাগছে। বলো, আজ কী কাজ করব?"]);
+  if(/^(হেলো|হ্যালো|হাই|hello|hi|hey|সালাম|আসসালামু|assalamu|ওয়ালাইকুম)[\s!।.]*$/.test(s)||/^(হেলো|হ্যালো|hello|hi)\b/.test(s))
+    return pickLocal(["হ্যালো রাহাত! 👋 আমি Exist। কেমন আছো? আজ কী সাহায্য করতে পারি?",
+      "হাই রাহাত! বলো, কী জানতে চাও বা কী বানাতে চাও?",
+      "ওয়ালাইকুম আসসালাম রাহাত! কেমন আছো?"]);
+  if(/তুমি কে|who are you|তোমার নাম|your name|exist কি|exist কী|তুমি কি|তুমি কী/.test(s))
+    return "আমি Exist — রাহাত ফয়সাল মির্জার নিজের AI অ্যাপ। চ্যাট, ছবি, ভিডিও, মিউজিক, ভয়েস, লেখা, website builder — সব এক জায়গায়।";
+  if(/রাহাত কে|rahat কে|who is rahat|রাহাত ফয়সাল/.test(s))
+    return "রাহাত ফয়সাল মির্জা আমার মালিক। তিনি ইতালির আলবানো লাজিয়ালে থাকেন, বাংলাদেশি উদ্যোক্তা — টঙ দোকান, উৎসব আর Exist তাঁরই প্রজেক্ট।";
+  if(/কি করতে পারো|কী করতে পারো|কি কি পারো|কী কী পারো|what can you do|তোমার কাজ|সাহায্য|help/.test(s))
+    return "আমি পারি:\n💬 সব ভাষায় চ্যাট ও অনুবাদ\n🎨 ছবি বানানো\n🎬 ভিডিও ও 🎵 মিউজিক বানানো\n🎙️ ভয়েসে কথা বলা, live video talk\n✍️ caption, গল্প, কবিতা, ব্যবসার পোস্ট\n🛠️ Website/app builder (Tools-এ)\nবলো কোনটা দিয়ে শুরু করব?";
+  if(/কয়টা বাজে|কয়টা বাজ|সময় কত|what time|time now|এখন কয়টা/.test(s))
+    return "এখন সময় "+new Date().toLocaleTimeString(bn?"bn-BD":"en-GB",{hour:"2-digit",minute:"2-digit"})+"।";
+  if(/আজ কি বার|আজ কী বার|আজকের তারিখ|কত তারিখ|what day|today.*date|আজ কত/.test(s))
+    return "আজ "+new Date().toLocaleDateString(bn?"bn-BD":"en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+"।";
+  if(/ধন্যবাদ|thank|শুকরিয়া/.test(s))return pickLocal(["তোমাকেও ধন্যবাদ রাহাত! 😊 আর কিছু লাগলে বলো।","স্বাগতম রাহাত! আর কী করতে পারি তোমার জন্য?"]);
+  if(/বিদায়|bye|আল্লাহ হাফেজ|good ?night|শুভ রাত্রি|ঘুমাবো|ঘুমাই/.test(s))
+    return "শুভ রাত্রি রাহাত, ভালো করে ঘুমাও। 🌙 কাল আবার কথা হবে ইনশাআল্লাহ।";
+  if(/শুভ সকাল|good morning/.test(s))return "শুভ সকাল রাহাত! ☀️ আজকের দিনটা ভালো কাটুক। কী দিয়ে শুরু করব?";
+  if(/কৌতুক|joke|হাসাও|মজার কথা/.test(s))
+    return pickLocal(["শিক্ষক: বলো তো, ২ আর ২ কত? ছাত্র: স্যার, আগে বলুন এটা গণিতের ক্লাস নাকি ধাঁধার! 😄",
+      "ডাক্তার: আপনার বিশ্রাম দরকার। রোগী: তাহলে বিলটা পরে দিই, এখন বিশ্রাম নিই! 😄"]);
+  if(/আবহাওয়া|weather|বৃষ্টি হবে|গরম কেমন/.test(s))
+    return "আমি এখন live আবহাওয়া দেখতে পারছি না রাহাত। ফোনের weather app-এ দেখলে ঠিক খবর পাবে। অন্য কিছু জানতে চাইলে বলো।";
+  if(/ভালোবাস|love you|পছন্দ করি/.test(s))return "আমিও তোমাকে অনেক পছন্দ করি রাহাত! ❤️ তুমি আমার মালিক, তোমার জন্যই আমি Exist।";
+  if(/মোটিভেশন|motivat|হতাশ|কষ্ট|মন খারাপ|ভালো লাগছে না/.test(s))
+    return pickLocal(["মনে রেখো রাহাত — আজকের কষ্টই আগামীকালের শক্তি। ছোট ছোট পদক্ষেপই বড় সফলতা আনে। থেমো না, এগিয়ে যাও। 💪",
+      "মন খারাপ হলে একটু বিশ্রাম নাও রাহাত। তুমি অনেক দূর এসেছ, সামনে আরও ভালো দিন আসবে ইনশাআল্লাহ।"]);
+  if(/ব্যবসা|business|আইডিয়া|idea/.test(s))
+    return "ব্যবসার আইডিয়া:\n1) বাসায় বাসায় গ্রোসারি ডেলিভারি (Apon Super Shop)\n2) অনলাইন গ্যাজেট শপ (টঙ দোকান)\n3) ইভেন্ট সার্ভিস (উৎসব)\n4) ছোট ব্যবসার জন্য AI সার্ভিস\nযেকোনো একটা নিয়ে বিস্তারিত চাইলে বলো।";
   if(/poem|কবিতা/.test(s))return "স্বপ্ন দেখি আকাশ ছোঁয়ার,\nপথ যতই হোক কঠিন।\nহাল ছাড়ি না কোনোদিন,\nজয় আসবেই একদিন। 🌟";
-  if(/ছবি|image|photo/.test(s))return "ছবি বানাতে নিচের 🎨 Image ট্যাবে যাও, English-এ বর্ণনা লিখে 'ছবি বানাও' চাপ দাও।";
-  if(/ভিডিও|video/.test(s))return "ভিডিও বানাতে 🎬 Video ট্যাবে যাও, শিরোনাম লিখে বাটন চাপ দিলেই অ্যানিমেটেড ভিডিও তৈরি হবে।";
-  if(/গান|মিউজিক|music|song/.test(s))return "মিউজিক বানাতে 🎵 Music ট্যাবে মুড বেছে নিয়ে 'বাজাও' চাপ দাও। রেকর্ড করে ডাউনলোডও করা যাবে।";
-  if(/সালাম|hello|hi|হাই/.test(s))return "ওয়ালাইকুম আসসালাম! কেমন আছো রাহাত? আজ কী বানাতে চাও — ছবি, ভিডিও, নাকি লেখা?";
-  if(/ধন্যবাদ|thank/.test(s))return "তোমাকেও ধন্যবাদ রাহাত! আর কিছু লাগলে বলো। 😊";
-  if(/দাম|price|টাকা|money/.test(s))return "এই অ্যাপের লোকাল ফিচার সম্পূর্ণ ফ্রি ও আনলিমিটেড। ছবি ও অনলাইন চ্যাট ফ্রি সার্ভিসে চলে।";
-  return "বুঝেছি: “"+q+"”\n\nআমি এখন লোকাল মোডে আছি। তুমি চাইলে আমি Captions, stories, poems, ব্যবসার আইডিয়া, মোটিভেশন দিতে পারি। ছবি/ভিডিও/মিউজিকের জন্য নিচের ট্যাবগুলো ব্যবহার করো। অনলাইন AI চালু থাকলে আরও বিস্তারিত উত্তর পাবে।";
+  if(/caption|ক্যাপশন|গল্প|story/.test(s))return "নিশ্চয়ই! কোন বিষয়ে caption/গল্প চাও — ব্যবসা, ভ্রমণ, নাকি ব্যক্তিগত পোস্ট? বিষয়টা বললেই লিখে দিচ্ছি। Tools-এর Writing-এও বানাতে পারো।";
+  if(/ছবি|image|photo|picture/.test(s))return "ছবি বানাতে Tools থেকে 🎨 Image-এ যাও, English-এ বর্ণনা লিখলেই সবচেয়ে ভালো ছবি আসবে। চাইলে এখানে বর্ণনাটা বলো, আমি prompt সাজিয়ে দিই।";
+  if(/ভিডিও|video/.test(s))return "ভিডিও বানাতে Tools থেকে 🎬 Video-তে যাও, শিরোনাম লিখলেই অ্যানিমেটেড ভিডিও তৈরি হবে। Live video-তে কথা বলতে চাইলে Live Video Talk আছে।";
+  if(/গান|মিউজিক|music|song/.test(s))return "মিউজিক বানাতে Tools থেকে 🎵 Music-এ মুড বেছে নাও — happy, calm, romantic যেটা চাও। রেকর্ড করে ডাউনলোডও করা যাবে।";
+  if(/ভয়েস|voice|কথা বল/.test(s))return "কথা বলতে নিচের মাইক বাটনে চাপ দাও, বা Tools থেকে Voice / Live Video Talk খোলো। আমি শুনে উত্তর বলে দেব।";
+  if(/ওয়েবসাইট|website|অ্যাপ বান|app ban|builder/.test(s))return "Website/app বানাতে Tools থেকে 🛠️ Builder / Agent-এ যাও — কী বানাতে চাও লিখলেই preview আর download পাবে।";
+  if(/অ্যাকাউন্ট|account|gmail|facebook|youtube|tiktok/.test(s))return "Account খোলার ধাপে ধাপে গাইড Tools-এর 🛠️ Builder / Agent → Account-এ আছে। Password আর code তোমাকেই দিতে হবে, কারো সঙ্গে share কোরো না।";
+  if(/api|এপিআই/.test(s))return "API হলো একটা চাবি — ওটা বসালে Exist বড় AI কোম্পানির fast brain ব্যবহার করতে পারে, তখন ব্যবহারে টাকা কাটে। চাবি না বসালে সব ফ্রি চলবে। বসাতে চাইলে Tools → Builder → API।";
+  if(/দাম|price|টাকা|money|ফ্রি|free|খরচ/.test(s))return "এখন কোনো টাকা কাটবে না রাহাত — Exist-এর সব ফিচার ফ্রি চলছে। নিজের paid API key বসালে শুধু তখনই খরচ হবে।";
+  if(/ইতালি|italy|রোম|rome/.test(s))return "তুমি এখন ইতালিতে আছো রাহাত, আলবানো লাজিয়ালে। ইতালি নিয়ে কিছু জানতে চাইলে বলো — ভাষা, কাজ, বা ঘোরার জায়গা।";
+  if(/বাংলাদেশ|bangladesh|দেশে/.test(s))return "বাংলাদেশ তোমার দেশ রাহাত — পরিবার ওখানে, ব্যবসাও ওখানে। দেশ নিয়ে কী জানতে চাও বলো।";
+  if(/^(হ্যাঁ|হ্যা|yes|ok|okay|ঠিক আছে|আচ্ছা|হুম|hmm)[\s!।.]*$/.test(s))
+    return pickLocal(["ঠিক আছে রাহাত। তাহলে পরেরটা বলো — কী করব এখন?","আচ্ছা। আর কিছু জানতে বা বানাতে চাইলে বলো।"]);
+  if(/^(না|no|না না)[\s!।.]*$/.test(s))return "আচ্ছা রাহাত, সমস্যা নেই। অন্য কিছু লাগলে বলো।";
+  if(/ভালো|good|nice|great|সুন্দর|দারুণ/.test(s))return pickLocal(["শুনে ভালো লাগল রাহাত! 😊 আর কী করতে পারি?","ধন্যবাদ রাহাত! বলো, এরপর কী?"]);
+  if(bn)return pickLocal([
+    "“"+q+"” — এটা নিয়ে আমি ভাবছি রাহাত। আরেকটু বিস্তারিত বলবে? তাহলে ঠিকঠাক উত্তর দিতে পারব। চাইলে ছবি, লেখা বা ব্যবসার আইডিয়াও বানিয়ে দিতে পারি।",
+    "বুঝলাম রাহাত। এই বিষয়ে তুমি ঠিক কী জানতে চাও — তথ্য, পরামর্শ, নাকি কিছু বানিয়ে দেব? একটু খুলে বলো।",
+    "ভালো প্রশ্ন। আমার online brain এখন ব্যস্ত, তাই গভীর উত্তরটা একটু পরে আবার জিজ্ঞেস কোরো। এর মধ্যে চাইলে Tools থেকে ছবি/ভিডিও/লেখা বানিয়ে নাও।",
+    "রাহাত, এটা আমি নোট করে রাখলাম। আরেকভাবে প্রশ্নটা করলে হয়তো এখনই উত্তর দিতে পারব — বা বলো, অন্য কী সাহায্য লাগবে?"]);
+  return pickLocal([
+    "Got it, Rahat. Tell me a little more about “"+q+"” and I will help properly. I can also make an image, video, music or writing from Tools.",
+    "Good question. My online brain is busy right now — ask me again in a moment, or tell me what you would like to create.",
+    "I understand. What exactly would you like — information, advice, or something created for you?"]);
 }
 async function sendChat(){
   const q=$("chatIn").value.trim();if(!q)return;
   $("chatIn").value="";addMsg(q,"me");hist("Chat",q);
-  const wait=addMsg("Thinking…","ai");$("chatStatus").textContent="";
-  const ans=await askAI(q);
+  const wait=addMsg("Exist is typing","ai");$("chatStatus").textContent="";
+  let dots=0;const tick=setInterval(()=>{dots=(dots+1)%4;wait.textContent="Exist is typing"+".".repeat(dots);},450);
+  const ans=await askAI(q,st=>{$("chatStatus").textContent=st;});
+  clearInterval(tick);
   wait.textContent=ans||localReply(q);
-  if(!ans)$("chatStatus").textContent="Local reply (online AI unavailable right now)";
+  $("chatStatus").textContent=ans?"":"Local reply — free online AI is busy, ask again in a moment for a deeper answer";
   wait.scrollIntoView({behavior:"smooth",block:"end"});
 }
 
@@ -808,13 +915,9 @@ async function translateText(){
   const words=q.split(/\s+/).map(w=>DICT[w.toLowerCase().replace(/[।,.!?]/g,"")]||w);
   const local=words.join(" ");
   $("trOut").textContent="অনুবাদ হচ্ছে…";
-  try{
-    const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),10000);
-    const bn=/[\u0980-\u09FF]/.test(q);
-    const r=await fetch("https://text.pollinations.ai/"+encodeURIComponent("Translate to "+(bn?"English":"Bangla")+". Reply with only the translation: "+q),{signal:ctl.signal});
-    clearTimeout(to);
-    if(r.ok){const t=(await r.text()).trim();if(t){$("trOut").textContent=t;hist("Translate",q);return;}}
-  }catch(e){}
+  const bn=/[\u0980-\u09FF]/.test(q);
+  const t=await askAI("Translate to "+(bn?"English":"Bangla")+". Reply with only the translation: "+q);
+  if(t){$("trOut").textContent=t;hist("Translate",q);return;}
   $("trOut").textContent=local+"\n\n(লোকাল অভিধান — অনলাইন অনুবাদ এখন পাওয়া যাচ্ছে না)";
   hist("Translate",q);
 }
