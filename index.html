@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Exist — Unlimited AI App</title>
+<meta name="exist-version" content="2026-12-19.2">
+<!-- Exist v2026-12-19.2 : if old version shows, hard-refresh / clear cache, or open with ?v=20261219-2 -->
 <meta name="description" content="Exist: chat, image, voice, music, video, photo editor, writing, translator — unlimited local features, no login.">
 <meta name="theme-color" content="#ffffff">
 <meta name="mobile-web-app-capable" content="yes">
@@ -634,7 +636,7 @@ function localReplyBn(q){
       "নতুন ব্যবসার আইডিয়া:\n1) বিয়ে/অনুষ্ঠানের জন্য মোবাইলে ভিডিও বানানোর সার্ভিস\n2) বাসায় গিয়ে গাড়ি ধোয়া ও পরিষ্কার\n3) ছাত্রদের জন্য নোট ও প্রিন্ট ডেলিভারি\n4) ছোট ব্যবসার হিসাব রাখার সার্ভিস\nকোনটা নিয়ে বিস্তারিত প্ল্যান চাও বলো।"]);
   if(/poem|কবিতা/.test(s))return "স্বপ্ন দেখি আকাশ ছোঁয়ার,\nপথ যতই হোক কঠিন।\nহাল ছাড়ি না কোনোদিন,\nজয় আসবেই একদিন। 🌟";
   if(/caption|ক্যাপশন|গল্প|story/.test(s))return "নিশ্চয়ই! কোন বিষয়ে caption/গল্প চাও — ব্যবসা, ভ্রমণ, নাকি ব্যক্তিগত পোস্ট? বিষয়টা বললেই লিখে দিচ্ছি। Tools-এর Writing-এও বানাতে পারো।";
-  if(/ছবি|image|photo|picture/.test(s))return "ছবি বানাতে Tools থেকে 🎨 Image-এ যাও, English-এ বর্ণনা লিখলেই সবচেয়ে ভালো ছবি আসবে। চাইলে এখানে বর্ণনাটা বলো, আমি prompt সাজিয়ে দিই।";
+  if(/ছবি|image|photo|picture/.test(s))return "কীসের ছবি চাও বলো — যেমন ‘একটা বিড়ালের ছবি বানাও’ লিখলেই এখানেই ছবি বানিয়ে দেব।";
   if(/ভিডিও|video/.test(s))return "ভিডিও বানাতে Tools থেকে 🎬 Video-তে যাও, শিরোনাম লিখলেই অ্যানিমেটেড ভিডিও তৈরি হবে। Live video-তে কথা বলতে চাইলে Live Video Talk আছে।";
   if(/গান|মিউজিক|music|song/.test(s))return "মিউজিক বানাতে Tools থেকে 🎵 Music-এ মুড বেছে নাও — happy, calm, romantic যেটা চাও। রেকর্ড করে ডাউনলোডও করা যাবে।";
   if(/ভয়েস|voice|কথা বল/.test(s))return "কথা বলতে নিচের মাইক বাটনে চাপ দাও, বা Tools থেকে Voice / Live Video Talk খোলো। আমি শুনে উত্তর বলে দেব।";
@@ -704,7 +706,7 @@ function localReplyEn(q){
       "Fresh business ideas:\n1) Mobile video-making service for weddings/events\n2) Car washing and cleaning at home\n3) Notes and printing delivery for students\n4) Bookkeeping service for small businesses\nTell me which one you want a detailed plan for."]);
   if(/poem|poetry/.test(s))return "I dream of touching the sky,\nhowever hard the road may be.\nI never give up, not one day —\nvictory will come to me. 🌟";
   if(/caption|story/.test(s))return "Of course! What topic do you want the caption/story about — business, travel, or a personal post? Tell me the topic and I will write it. You can also use Writing in Tools.";
-  if(/image|photo|picture|draw/.test(s))return "To make an image, go to 🎨 Image in Tools and describe it — English descriptions give the best results. Or tell me the description here and I will prepare the prompt.";
+  if(/image|photo|picture|draw/.test(s))return "Tell me what image you want — for example, write ‘make an image of a cat’ and I will create it right here.";
   if(/video/.test(s))return "To make a video, go to 🎬 Video in Tools and write a title — an animated video will be created. For live video talk, open Live Video Talk.";
   if(/music|song/.test(s))return "To make music, pick a mood in 🎵 Music in Tools — happy, calm, romantic, whichever you like. You can record and download it too.";
   if(/voice|talk to me|speak/.test(s))return "Tap the mic button below to talk, or open Voice / Live Video Talk in Tools. I will listen and reply out loud.";
@@ -730,9 +732,71 @@ function localReply(q){
   if(code==="en")return localReplyEn(q);
   return "(Local mode: I understood your "+langName(code)+" question, but my offline replies are in English for now — ask again when online AI is back for a full "+langName(code)+" answer.)\n"+localReplyEn(q);
 }
+
+/* ---------- chat media intents: generate directly in chat, no Tools redirect ---------- */
+const EXIST_VERSION="2026-12-19.2";
+function isRomanBn(q){return !/[\u0980-\u09FF]/.test(q)&&replyLang(q)==="bn";}
+function mediaReply(q,en,bn,roman){return isRomanBn(q)?roman:(replyLang(q)==="bn"?bn:en);}
+function chatMediaIntent(q){
+  const s=String(q||"").toLowerCase();
+  const make=/\b(make|create|generate|draw|banaw|banao|baniye|banai|bana|dao|de|chai)\b|বানাও|বানিয়ে|বানাই|তৈরি|দাও|চাই|এঁকে|আঁক/.test(s);
+  if(!make)return null;
+  if(/\b(video|movie|clip)\b|ভিডিও/.test(s))return "video";
+  if(/\b(music|song|tune|gaan)\b|গান|মিউজিক|সুর/.test(s))return "music";
+  if(/\b(image|picture|pic|photo|drawing|art|poster|logo)\b|ছবি|ফটো|পোস্টার|লোগো/.test(s))return "image";
+  return null;
+}
+function mediaPrompt(q,kind){
+  let t=String(q||"").trim();
+  const yourPic=/\b(tumar|tomar|your|nijer)\b.*\b(pic|picture|photo|image)\b|তোমার.*ছবি|নিজের.*ছবি/i.test(t);
+  if(kind==="image"&&yourPic)return "cute friendly AI mascot portrait of Exist, a round purple-pink gradient orb character with big eyes, small smile and a golden antenna, premium app mascot, white background, digital art";
+  t=t.replace(/\b(please|about|make|create|generate|draw|an|a|the|image|picture|pic|photo|drawing|art|poster|logo|video|movie|clip|music|song|tune|gaan|for me|for|of|banaw|banao|baniye dao|baniye|banai|bana|dao|de|chai|tumar|tomar|amar|nijer|ekta|akta)\b/gi," ")
+     .replace(/ছবি|ফটো|ভিডিও|গান|মিউজিক|বানাও|বানিয়ে দাও|বানিয়ে|তৈরি করো|তৈরি|দাও|চাই|একটা|আমার|তোমার|নিজের|এঁকে দাও|আঁকো/g," ")
+     .replace(/\s+/g," ").trim();
+  if(!t||t.length<3)return kind==="image"?"beautiful colorful digital artwork, premium quality, detailed":(kind==="video"?"Exist":"happy");
+  return t;
+}
+function addChatGeneratedImage(q,prompt){
+  const seed=Math.floor(Math.random()*999999);
+  const url="https://image.pollinations.ai/prompt/"+encodeURIComponent(prompt)+"?width=1024&height=1024&seed="+seed+"&nologo=true";
+  const d=document.createElement("div");d.className="msg ai";
+  const cap=document.createElement("div");
+  cap.textContent=mediaReply(q,"Here is your image 🎨","এই নাও তোমার ছবি 🎨","Ei nao tumar pic 🎨");
+  const img=document.createElement("img");img.alt=prompt;img.loading="lazy";
+  img.style.cssText="width:100%;max-width:420px;border-radius:14px;display:block;margin:8px 0";
+  const st=document.createElement("div");st.textContent=mediaReply(q,"Creating image…","ছবি তৈরি হচ্ছে…","Pic banano hocche…");
+  const dl=document.createElement("a");dl.href=url;dl.download="exist-image.jpg";dl.target="_blank";dl.rel="noopener";
+  dl.textContent=mediaReply(q,"⬇️ Download image","⬇️ ছবি ডাউনলোড","⬇️ Pic download");
+  dl.style.cssText="display:none;font-weight:800";
+  img.onload=()=>{st.textContent="";dl.style.display="inline-block";hist("Image",prompt);};
+  img.onerror=()=>{st.textContent=mediaReply(q,"Image service is busy — ask again in a moment.","ছবির সার্ভিস ব্যস্ত — একটু পরে আবার বলো।","Pic service busy — ektu pore abar bolo.");};
+  d.appendChild(cap);d.appendChild(st);d.appendChild(img);d.appendChild(dl);
+  $("chatBox").appendChild(d);d.scrollIntoView({behavior:"smooth",block:"end"});
+  img.src=url;return d;
+}
+function handleChatMedia(q){
+  const kind=chatMediaIntent(q);if(!kind)return false;
+  const prompt=mediaPrompt(q,kind);
+  if(kind==="image"){addChatGeneratedImage(q,prompt);return true;}
+  if(kind==="video"){
+    addMsg(mediaReply(q,"Making your video now 🎬","তোমার ভিডিও এখনই বানাচ্ছি 🎬","Tumar video ekhoni banacchi 🎬"),"ai");
+    if($("vidTitle"))$("vidTitle").value=prompt.slice(0,60);
+    if($("vidSub"))$("vidSub").value="Exist AI";
+    go("video");setTimeout(()=>{try{makeVideo();}catch(e){}},350);hist("Video",prompt);return true;
+  }
+  if(kind==="music"){
+    const s=q.toLowerCase();
+    const mood=/sad|দুঃখ|কষ্ট/.test(s)?"sad":/calm|শান্ত|ঘুম/.test(s)?"calm":/romantic|ভালোবাসা|প্রেম/.test(s)?"romantic":/epic|শক্তি|যুদ্ধ/.test(s)?"epic":"happy";
+    addMsg(mediaReply(q,"Playing your music now 🎵","তোমার মিউজিক এখনই বাজাচ্ছি 🎵","Tumar music ekhoni bajacchi 🎵"),"ai");
+    if($("mood"))$("mood").value=mood;
+    go("music");setTimeout(()=>{try{playMusic(true);}catch(e){}},350);hist("Music",mood);return true;
+  }
+  return false;
+}
 async function sendChat(){
   const q=$("chatIn").value.trim();if(!q)return;
   $("chatIn").value="";addMsg(q,"me");hist("Chat",q);
+  if(handleChatMedia(q)){$("chatStatus").textContent="";return;}
   const _rl=replyLang(q);const wait=addMsg(_rl==="bn"?"Exist লিখছে":"Exist is typing","ai");$("chatStatus").textContent="";
   let dots=0;const tick=setInterval(()=>{dots=(dots+1)%4;wait.textContent=(_rl==="bn"?"Exist লিখছে":"Exist is typing")+".".repeat(dots);},450);
   const ans=await askAI(q,st=>{$("chatStatus").textContent=st;});
