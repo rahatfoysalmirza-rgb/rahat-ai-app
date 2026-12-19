@@ -156,6 +156,7 @@ body[data-view]:not([data-view="chat"]) #existMascot{display:none}
     <button class="tile" onclick="go('translate')"><span class="ic">🌐</span>Translator<small>Many languages</small></button>
     <button class="tile" onclick="go('agent')"><span class="ic">🤖</span>Agent<small>Goal → plan → do</small></button>
     <button class="tile" onclick="go('smart')"><span class="ic">🧠</span>Smart Tools<small>Memory, docs, code, math</small></button>
+    <button class="tile" onclick="go('builder')"><span class="ic">🛠️</span>Builder / Agent<small>Website, app, accounts, API</small></button>
     <button class="tile" onclick="go('dashboard')"><span class="ic">📊</span>Dashboard<small>Your personal overview</small></button>
   </div>
   <div class="card" style="margin-top:14px"><h2>🕘 History</h2><div class="hist" id="histBox">Nothing yet.</div>
@@ -355,6 +356,53 @@ body[data-view]:not([data-view="chat"]) #existMascot{display:none}
  <div class="out" id="researchOut"></div></div>
 </section>
 
+
+<!-- BUILDER / AGENT -->
+<section class="view" id="v-builder">
+ <div class="card"><h2>🛠️ Website Builder</h2>
+ <p>Describe your website. Exist generates a complete single-file HTML site you can preview, copy and download.</p>
+ <textarea id="webPrompt" placeholder="e.g. A premium grocery shop website in Bangladesh with products, cart and WhatsApp order"></textarea>
+ <select id="webType"><option>Business website</option><option>Online shop</option><option>Portfolio</option><option>Restaurant</option><option>Event service</option><option>Landing page</option></select>
+ <div class="row"><button class="btn" onclick="buildWebsite()">Build website ✨</button><button class="ghost" onclick="downloadWeb()">⬇️ Download index.html</button><button class="ghost" onclick="copyCode('webCode')">Copy code</button></div>
+ <div class="status" id="webStatus"></div>
+ <iframe id="webPreview" title="Website preview" sandbox="allow-scripts" style="width:100%;height:480px;border:1px solid #e5e7eb;border-radius:14px;background:#fff"></iframe>
+ <textarea id="webCode" placeholder="Generated HTML code will appear here…" style="font-family:monospace;font-size:12px;min-height:160px"></textarea></div>
+
+ <div class="card"><h2>📱 App Builder</h2>
+ <p>Describe your app. Exist makes a plan + working single-file web app code.</p>
+ <textarea id="appPrompt" placeholder="e.g. Grocery delivery app with customer and admin login"></textarea>
+ <div class="row"><button class="btn" onclick="buildApp()">Build app plan + code ✨</button><button class="ghost" onclick="downloadApp()">⬇️ Download app.html</button><button class="ghost" onclick="copyCode('appCode')">Copy code</button></div>
+ <div class="status" id="appStatus"></div>
+ <div class="out" id="appPlan" style="white-space:pre-wrap"></div>
+ <textarea id="appCode" placeholder="Generated app HTML code…" style="font-family:monospace;font-size:12px;min-height:160px"></textarea></div>
+
+ <div class="card"><h2>👤 Account Setup Assistant</h2>
+ <p><b>Important:</b> Exist cannot create accounts automatically or log in for you — every service requires you personally (password, phone/email code, captcha). Exist guides you step by step and opens the official signup page.</p>
+ <select id="accService" onchange="renderAccountGuide()"><option value="gmail">Gmail / Google</option><option value="github">GitHub</option><option value="facebook">Facebook</option><option value="youtube">YouTube</option><option value="tiktok">TikTok</option><option value="x">X (Twitter)</option><option value="instagram">Instagram</option></select>
+ <div class="out" id="accGuide" style="white-space:pre-wrap"></div>
+ <div id="accCheck"></div>
+ <a class="dl" id="accLink" target="_blank" rel="noopener">Open official signup page ↗</a></div>
+
+ <div class="card"><h2>🔑 API Settings (your own key)</h2>
+ <p>Paste your own API key to use a stronger AI model in chat. The key is stored <b>only in this browser</b> (localStorage), never sent anywhere except that provider. Anyone using this phone/browser could see it — remove it on shared devices.</p>
+ <select id="apiProvider"><option value="openai">OpenAI</option><option value="gemini">Google Gemini</option><option value="openrouter">OpenRouter</option></select>
+ <input id="apiModel" placeholder="Model (optional) e.g. gpt-4o-mini / gemini-2.0-flash / openai/gpt-4o-mini">
+ <input id="apiKey" type="password" placeholder="Paste your API key">
+ <div class="row"><button class="btn" onclick="saveApi()">Save key</button><button class="ghost" onclick="clearApi()">Remove key</button><button class="ghost" onclick="testApi()">Test</button></div>
+ <div class="status" id="apiStatus"></div></div>
+
+ <div class="card"><h2>🚀 Deploy Guide — GitHub Pages (free)</h2>
+ <div class="out" style="white-space:pre-wrap">1. Download index.html from Website Builder above.
+2. Go to github.com → sign in → New repository (public), name it e.g. my-website.
+3. Upload index.html (Add file → Upload files) → Commit.
+4. Repository Settings → Pages → Source: Deploy from a branch → main / (root) → Save.
+5. Wait 1–2 minutes. Your site is live at:
+   https://YOUR-USERNAME.github.io/my-website/
+6. Custom domain (optional): Settings → Pages → Custom domain, then add the DNS records GitHub shows at your domain provider.
+Tip: every time you upload a new index.html, the site updates automatically.</div>
+ <a class="dl" href="https://github.com/new" target="_blank" rel="noopener">Open GitHub — new repository ↗</a></div>
+</section>
+
 <!-- DASHBOARD -->
 <section class="view" id="v-dashboard">
  <div class="card"><h2>📊 Personal Dashboard</h2><div class="out" id="dashOut">Loading…</div>
@@ -453,6 +501,7 @@ function addMsgImage(src,caption){
 }
 async function askAI(q){
   const code=detectLang(q);
+  if(typeof askWithOwnKey==="function"){const own=await askWithOwnKey(q,code);if(own)return own;}
   try{
     const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),12000);
     const mem=(typeof existMemoryText==="function")?existMemoryText():"";
@@ -912,6 +961,84 @@ function renderDashboard(){const box=$("dashOut");if(!box)return;
  try{const a=JSON.parse(localStorage.getItem("exist_agent")||"null");
   if(a&&a.goal){$("agentGoal").value=a.goal;agentChecklist=a.steps||[];renderAgentSteps();}}catch(e){}
  renderDashboard();})();
+</script>
+<script>
+/* ---------- Builder / Agent tools ---------- */
+function copyCode(id){const t=$(id);t.select();navigator.clipboard&&navigator.clipboard.writeText(t.value);alert("Code copied ✅");}
+function downloadText(name,text){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:"text/html"}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);}
+function extractHtml(t){if(!t)return null;const m=t.match(/<!DOCTYPE html[\s\S]*<\/html>/i)||t.match(/<html[\s\S]*<\/html>/i);return m?m[0]:null;}
+function localSite(prompt,type){
+ const title=esc(prompt.split(/[.\n]/)[0].slice(0,60)||"My Website");
+ return `<!DOCTYPE html>\n<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title><style>body{font-family:system-ui;margin:0;color:#111827}header{padding:18px 24px;display:flex;justify-content:space-between;border-bottom:1px solid #eee}.hero{padding:70px 24px;text-align:center;background:linear-gradient(135deg,#eef2ff,#fdf2f8)}.hero h1{font-size:42px}.btn{background:#111827;color:#fff;padding:13px 26px;border-radius:99px;text-decoration:none;display:inline-block}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;padding:32px 24px}.card{border:1px solid #e5e7eb;border-radius:16px;padding:22px}footer{padding:24px;text-align:center;color:#6b7280}</style></head><body><header><b>${title}</b><span>Home · Services · Contact</span></header><section class="hero"><h1>${title}</h1><p>${esc(prompt)}</p><a class="btn" href="#contact">Get started</a></section><section class="grid"><div class="card"><h3>⭐ Quality</h3><p>Premium ${esc(type.toLowerCase())} experience.</p></div><div class="card"><h3>🚀 Fast</h3><p>Quick response and easy ordering.</p></div><div class="card"><h3>🤝 Trusted</h3><p>Customer satisfaction first.</p></div></section><footer id="contact">Contact us on WhatsApp · © ${new Date().getFullYear()} ${title}</footer></body></html>`;
+}
+async function buildWebsite(){
+ const p=$("webPrompt").value.trim();if(!p){$("webStatus").textContent="Describe your website first.";return;}
+ $("webStatus").textContent="Building… ⏳";
+ let html=null;
+ try{html=extractHtml(await askAI("Generate a complete, beautiful, mobile-friendly single-file HTML website ("+$("webType").value+") for: "+p+". Inline CSS/JS only, no external files. Reply with ONLY the full HTML code starting <!DOCTYPE html>."));}catch(e){}
+ if(!html){html=localSite(p,$("webType").value);$("webStatus").textContent="Built with local template (online AI busy). Preview below — download or copy.";}
+ else $("webStatus").textContent="Built ✅ Preview below — download index.html or copy the code.";
+ $("webCode").value=html;$("webPreview").srcdoc=html;hist("Website",p);
+}
+function downloadWeb(){if(!$("webCode").value){alert("Build a website first.");return;}downloadText("index.html",$("webCode").value);}
+async function buildApp(){
+ const p=$("appPrompt").value.trim();if(!p){$("appStatus").textContent="Describe your app first.";return;}
+ $("appStatus").textContent="Building plan + code… ⏳";
+ let plan=null,html=null;
+ try{plan=await askAI("Make a practical app plan for: "+p+". Include features, screens, data, admin/customer roles, and next steps. Short bullet list.");}catch(e){}
+ try{html=extractHtml(await askAI("Generate a complete working single-file HTML web app for: "+p+". Inline CSS/JS, localStorage data, mobile-first, white clean UI. Reply with ONLY full HTML starting <!DOCTYPE html>."));}catch(e){}
+ $("appPlan").textContent=plan||("Plan for: "+p+"\n• Screens: Home, List, Detail, Cart/Form, Profile/Admin\n• Data: save in localStorage first, backend later\n• Roles: customer + admin\n• Next: test, deploy on GitHub Pages, then add real login/database");
+ $("appCode").value=html||localSite(p,"App");
+ $("appStatus").textContent=html?"Built ✅ Download app.html or copy code.":"Built with local template (online AI busy).";hist("App",p);
+}
+function downloadApp(){if(!$("appCode").value){alert("Build an app first.");return;}downloadText("app.html",$("appCode").value);}
+/* Account guides */
+const ACCOUNTS={
+ gmail:{name:"Gmail / Google",url:"https://accounts.google.com/signup",steps:["Open the official signup page below","Enter your real name and choose a username","Create a strong password (only you type it)","Verify with your phone number code","Add recovery email/phone","Turn on 2-Step Verification in Google Account → Security"]},
+ github:{name:"GitHub",url:"https://github.com/signup",steps:["Open official signup","Enter email, strong password, username","Solve the puzzle/captcha yourself","Enter the email verification code","Choose Free plan","Enable two-factor authentication in Settings"]},
+ facebook:{name:"Facebook",url:"https://www.facebook.com/reg/",steps:["Open official signup","Enter real name, mobile/email, password","Enter date of birth and gender","Enter the confirmation code sent to you","Add profile photo","Turn on two-factor authentication in Settings"]},
+ youtube:{name:"YouTube",url:"https://www.youtube.com/",steps:["YouTube uses a Google account — sign in with Gmail","Tap your profile picture → Create a channel","Choose channel name and handle (@name)","Add logo, banner and description","Verify phone in YouTube Studio to unlock uploads/features"]},
+ tiktok:{name:"TikTok",url:"https://www.tiktok.com/signup",steps:["Open official signup (or the TikTok app)","Sign up with phone/email — enter the code yourself","Set username and password","Add profile photo and bio","Turn on 2-step verification in Settings → Security"]},
+ x:{name:"X (Twitter)",url:"https://x.com/i/flow/signup",steps:["Open official signup","Enter name, phone/email, date of birth","Enter verification code","Set a strong password","Choose username, add photo/bio","Enable two-factor authentication"]},
+ instagram:{name:"Instagram",url:"https://www.instagram.com/accounts/emailsignup/",steps:["Open official signup","Enter email/phone, name, username, password","Enter confirmation code","Add profile photo and bio","For business: Settings → Account type → Business","Turn on two-factor authentication"]}
+};
+function renderAccountGuide(){
+ const k=$("accService").value,a=ACCOUNTS[k];if(!a)return;
+ $("accGuide").textContent=a.name+" — step by step:\n"+a.steps.map((x,i)=>(i+1)+". "+x).join("\n")+"\n\n⚠️ Exist cannot do these steps for you — password, codes and captcha must be done by you personally. Never share codes with anyone.";
+ $("accLink").href=a.url;$("accLink").textContent="Open official "+a.name+" signup ↗";
+ let done={};try{done=JSON.parse(localStorage.getItem("exist_acc_"+k)||"{}");}catch(e){}
+ $("accCheck").innerHTML=a.steps.map((x,i)=>'<label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" style="width:auto" '+(done[i]?"checked":"")+' onchange="accTick(\''+k+'\','+i+',this.checked)"><span>'+esc(x)+'</span></label>').join("");
+}
+function accTick(k,i,v){let d={};try{d=JSON.parse(localStorage.getItem("exist_acc_"+k)||"{}");}catch(e){}d[i]=v;localStorage.setItem("exist_acc_"+k,JSON.stringify(d));}
+/* Own API key */
+function apiCfg(){try{return JSON.parse(localStorage.getItem("exist_api")||"null");}catch(e){return null;}}
+function saveApi(){const key=$("apiKey").value.trim();if(!key){$("apiStatus").textContent="Paste a key first.";return;}
+ localStorage.setItem("exist_api",JSON.stringify({provider:$("apiProvider").value,model:$("apiModel").value.trim(),key:key}));
+ $("apiKey").value="";$("apiStatus").textContent="Saved in this browser only ✅ Chat will now use your key.";}
+function clearApi(){localStorage.removeItem("exist_api");$("apiStatus").textContent="Key removed from this browser.";}
+async function askWithOwnKey(q,code){
+ const c=apiCfg();if(!c||!c.key)return null;
+ const sys="You are Exist, a helpful assistant. Reply ONLY in "+langName(code||"en")+".";
+ try{
+  const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),30000);
+  let r,t;
+  if(c.provider==="gemini"){
+   const model=c.model||"gemini-2.0-flash";
+   r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(model)+":generateContent?key="+encodeURIComponent(c.key),{method:"POST",headers:{"Content-Type":"application/json"},signal:ctl.signal,body:JSON.stringify({contents:[{parts:[{text:sys+"\nUser: "+q}]}]})});
+   clearTimeout(to);if(!r.ok)return null;t=await r.json();
+   return (t.candidates&&t.candidates[0]&&t.candidates[0].content&&t.candidates[0].content.parts.map(x=>x.text||"").join("").trim())||null;
+  }
+  const url=c.provider==="openrouter"?"https://openrouter.ai/api/v1/chat/completions":"https://api.openai.com/v1/chat/completions";
+  const model=c.model||(c.provider==="openrouter"?"openai/gpt-4o-mini":"gpt-4o-mini");
+  r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+c.key},signal:ctl.signal,body:JSON.stringify({model:model,messages:[{role:"system",content:sys},{role:"user",content:q}]})});
+  clearTimeout(to);if(!r.ok)return null;t=await r.json();
+  return (t.choices&&t.choices[0]&&t.choices[0].message&&t.choices[0].message.content.trim())||null;
+ }catch(e){return null;}
+}
+async function testApi(){if(!apiCfg()){$("apiStatus").textContent="Save a key first.";return;}$("apiStatus").textContent="Testing… ⏳";
+ const r=await askWithOwnKey("Say hello in one short sentence.","en");
+ $("apiStatus").textContent=r?("Works ✅ "+r):"No reply — check key/model/provider, or the provider blocked browser calls (CORS).";}
+(function(){const c=apiCfg();if(c){$("apiProvider").value=c.provider;$("apiModel").value=c.model||"";$("apiStatus").textContent="Your key is saved in this browser ("+c.provider+").";}renderAccountGuide();})();
 </script>
 <div id="existMascot" title="Exist" style="position:fixed;right:16px;bottom:92px;width:64px;height:64px;z-index:9999;pointer-events:none;animation:existFloat 2.2s ease-in-out infinite"><div style="width:58px;height:58px;border-radius:50% 50% 46% 46%;background:linear-gradient(145deg,#a78bfa,#ec4899);position:relative;box-shadow:0 10px 25px rgba(0,0,0,.35)"><div style="position:absolute;left:15px;top:24px;width:8px;height:12px;border-radius:50%;background:#fff"></div><div style="position:absolute;right:15px;top:24px;width:8px;height:12px;border-radius:50%;background:#fff"></div><div style="position:absolute;left:23px;top:40px;width:12px;height:6px;border-bottom:3px solid #fff;border-radius:50%"></div><div style="position:absolute;left:24px;top:-10px;width:4px;height:14px;background:#facc15;border-radius:4px;transform:rotate(12deg)"></div><div style="position:absolute;left:20px;top:-16px;width:12px;height:12px;border-radius:50%;background:#facc15"></div></div></div><style>@keyframes existFloat{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-12px) rotate(3deg)}} .exist-working #existMascot{animation-duration:.55s}</style><script>const _f=window.fetch;window.fetch=async(...a)=>{document.body.classList.add('exist-working');try{return await _f(...a)}finally{document.body.classList.remove('exist-working')}}</script>
 <script id="exist-redesign-js">
