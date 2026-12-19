@@ -97,6 +97,9 @@ nav button.on{color:#fff}
     <button class="tile" onclick="go('photo')"><span class="ic">🖼️</span>Photo Edit<small>Filters and download</small></button>
     <button class="tile" onclick="go('write')"><span class="ic">✍️</span>Writing<small>Captions, stories, poems</small></button>
     <button class="tile" onclick="go('translate')"><span class="ic">🌐</span>Translator<small>Many languages</small></button>
+    <button class="tile" onclick="go('agent')"><span class="ic">🤖</span>Agent<small>Goal → plan → do</small></button>
+    <button class="tile" onclick="go('smart')"><span class="ic">🧠</span>Smart Tools<small>Memory, docs, code, math</small></button>
+    <button class="tile" onclick="go('dashboard')"><span class="ic">📊</span>Dashboard<small>Your personal overview</small></button>
   </div>
   <div class="card" style="margin-top:14px"><h2>🕘 History</h2><div class="hist" id="histBox">Nothing yet.</div>
   <button class="ghost" onclick="clearHist()">Clear history</button></div>
@@ -113,6 +116,7 @@ nav button.on{color:#fff}
     <button class="chip" onclick="askChip('ব্যবসার আইডিয়া দাও')">ব্যবসার আইডিয়া</button>
     <button class="chip" onclick="askChip('Write a short poem about success')">Poem</button>
   </div>
+  <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="deepThink" style="width:auto"> 🧠 Deep Think mode (step-by-step reasoning)</label>
   <textarea id="chatIn" placeholder="Type here in any language…"></textarea>
   <div class="row"><button class="btn" onclick="sendChat()">Send ➤</button>
   <button class="ghost" onclick="micTo('chatIn')">🎙️ Speak</button></div>
@@ -227,6 +231,78 @@ nav button.on{color:#fff}
   <button class="ghost" onclick="speak(document.getElementById('trOut').textContent)">🔊 শুনো</button></div>
   <p class="note">নোট: লোকাল ফিচার (মিউজিক, ভিডিও, ফটো, ভয়েস, লেখা, অভিধান) সম্পূর্ণ ফ্রি ও আনলিমিটেড। ছবি ও অনলাইন চ্যাট ফ্রি তৃতীয়-পক্ষ সার্ভিসের প্রাপ্যতার ওপর নির্ভর করে — সার্ভিস বন্ধ থাকলে লোকাল বিকল্প চলবে।</p>
 </section>
+
+<!-- AGENT -->
+<section class="view" id="v-agent">
+ <div class="card"><h2>🤖 Agent Mode</h2><p>Give a goal. Exist makes a plan, a checklist, and can execute writing / research steps for you.</p>
+ <textarea id="agentGoal" placeholder="Goal: e.g. Launch my grocery delivery business in 30 days"></textarea>
+ <button class="btn" onclick="agentPlan()">Make plan ✨</button>
+ <div class="out" id="agentOut"></div>
+ <div id="agentSteps"></div>
+ <div class="row"><button class="ghost" onclick="agentExecute('writing')">✍️ Execute: write content</button>
+ <button class="ghost" onclick="agentExecute('research')">🔎 Execute: research</button></div>
+ <div class="out" id="agentResult"></div></div>
+</section>
+
+<!-- SMART TOOLS -->
+<section class="view" id="v-smart">
+ <div class="card"><h2>🧠 Memory</h2><p>Saved only on this device (localStorage). Used in chat replies.</p>
+ <input id="memName" placeholder="Your name"><input id="memPref" placeholder="Preferences (e.g. Bangla, short answers)">
+ <textarea id="memFacts" placeholder="Facts to remember, one per line"></textarea>
+ <div class="row"><button class="btn" onclick="saveMemory()">Save memory</button><button class="ghost" onclick="clearMemory()">Clear</button></div>
+ <div class="status" id="memStatus"></div></div>
+
+ <div class="card"><h2>📄 Document Reader</h2><p>Text / PDF / any file: text is read locally; PDF text is extracted when possible. Then summarize.</p>
+ <input type="file" id="docIn" accept=".txt,.md,.csv,.json,.pdf,text/*,application/pdf">
+ <textarea id="docText" placeholder="Or paste document text here…"></textarea>
+ <div class="row"><button class="btn" onclick="summarizeDoc(false)">Summarize locally</button>
+ <button class="ghost" onclick="summarizeDoc(true)">Summarize with AI</button></div>
+ <div class="out" id="docOut"></div></div>
+
+ <div class="card"><h2>💻 Code Helper</h2>
+ <select id="codeLang"><option>JavaScript</option><option>Python</option><option>HTML/CSS</option><option>SQL</option><option>Other</option></select>
+ <textarea id="codeIn" placeholder="Describe code you need, or paste code to explain / fix…"></textarea>
+ <div class="row"><button class="btn" onclick="codeHelp('write')">Write code</button>
+ <button class="ghost" onclick="codeHelp('explain')">Explain</button><button class="ghost" onclick="codeHelp('fix')">Fix</button></div>
+ <div class="out" id="codeOut" style="white-space:pre-wrap;font-family:monospace"></div></div>
+
+ <div class="card"><h2>➗ Math Solver</h2><p>Safe local calculator: + − × ÷ ^ % ( ) sqrt sin cos tan log pi e</p>
+ <input id="mathIn" placeholder="e.g. (1200*20/100)+sqrt(144)">
+ <button class="btn" onclick="solveMath()">Solve</button><div class="out" id="mathOut"></div></div>
+
+ <div class="card"><h2>🗣️ Live Translate Voice</h2><p>Speak in selected language → translate to target → hear it.</p>
+ <label>Target language<select id="liveTrTarget"></select></label>
+ <div class="row"><button class="btn" onclick="liveTranslateVoice()">🎙️ Speak & translate</button>
+ <button class="ghost" onclick="speak(document.getElementById('liveTrOut').textContent)">🔊 Hear translation</button></div>
+ <div class="out" id="liveTrOut"></div></div>
+
+ <div class="card"><h2>🔍 Image Analyze</h2><p>Size, dominant colors, brightness — and OCR text reading when available.</p>
+ <input type="file" id="analyzeIn" accept="image/*"><img class="gen" id="analyzeImg" alt="Image to analyze">
+ <div class="row"><button class="btn" onclick="analyzeImage()">Analyze</button>
+ <button class="ghost" onclick="ocrImage()">Read text (OCR)</button></div>
+ <div class="out" id="analyzeOut"></div></div>
+
+ <div class="card"><h2>🖥️ Screen Share</h2><p>Share your screen, capture a frame, ask about it. Note: free text AI cannot reliably see the frame; reply is based on your words.</p>
+ <video class="media" id="screenVideo" autoplay playsinline muted style="display:none;background:#000"></video>
+ <canvas id="screenCanvas" width="960" height="540" style="display:none"></canvas>
+ <img class="gen" id="screenShot" alt="Screen capture">
+ <div class="row"><button class="btn" onclick="startScreen()">Start screen share</button>
+ <button class="ghost" onclick="stopScreen()">Stop</button></div>
+ <input id="screenQ" placeholder="Ask about what is on screen…">
+ <button class="ghost" onclick="screenAsk()">Capture & ask</button>
+ <div class="out" id="screenOut"></div></div>
+
+ <div class="card"><h2>🔎 Research Mode</h2>
+ <input id="researchQ" placeholder="Research topic…">
+ <button class="btn" onclick="researchMode()">Research</button>
+ <div class="out" id="researchOut"></div></div>
+</section>
+
+<!-- DASHBOARD -->
+<section class="view" id="v-dashboard">
+ <div class="card"><h2>📊 Personal Dashboard</h2><div class="out" id="dashOut">Loading…</div>
+ <button class="btn" onclick="renderDashboard()">Refresh</button></div>
+</section>
 </main>
 
 <nav id="nav">
@@ -235,6 +311,7 @@ nav button.on{color:#fff}
   <button data-v="image" onclick="go('image')"><span class="ic">🎨</span>Image</button>
   <button data-v="music" onclick="go('music')"><span class="ic">🎵</span>Music</button>
   <button data-v="video" onclick="go('video')"><span class="ic">🎬</span>Video</button>
+  <button data-v="agent" onclick="go('agent')"><span class="ic">🤖</span>Agent</button>
   <button data-v="write" onclick="go('write')"><span class="ic">✍️</span>Write</button>
 </nav>
 
@@ -247,6 +324,7 @@ function go(v){
   document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
   window.scrollTo({top:0,behavior:"smooth"});
   if(v==="home")renderHist();
+  if(v==="dashboard"&&typeof renderDashboard==="function")renderDashboard();
 }
 /* ---------- history ---------- */
 function hist(type,text){
@@ -320,7 +398,9 @@ async function askAI(q){
   const code=detectLang(q);
   try{
     const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),12000);
-    const r=await fetch("https://text.pollinations.ai/"+encodeURIComponent("You are Exist, a helpful assistant. The user is writing in "+langName(code)+". Reply ONLY in "+langName(code)+", briefly and warmly. User: "+q),{signal:ctl.signal});
+    const mem=(typeof existMemoryText==="function")?existMemoryText():"";
+    const deep=($("deepThink")&&$("deepThink").checked)?" Think step by step carefully, check your reasoning, then give a clear final answer.":" Reply briefly and warmly.";
+    const r=await fetch("https://text.pollinations.ai/"+encodeURIComponent("You are Exist, a helpful assistant."+mem+" The user is writing in "+langName(code)+". Reply ONLY in "+langName(code)+"."+deep+" User: "+q),{signal:ctl.signal});
     clearTimeout(to);
     if(r.ok){const t=(await r.text()).trim();if(t&&t.length>2)return t;}
   }catch(e){}
@@ -641,6 +721,140 @@ try{
   link.href="data:application/manifest+json,"+encodeURIComponent(JSON.stringify(manifest));
   document.head.appendChild(link);
 }catch(e){}
+</script>
+
+<script>
+/* ===== Exist Smart Features (free / local) ===== */
+function existMemory(){try{return JSON.parse(localStorage.getItem("exist_memory")||"{}")}catch(e){return{}}}
+function existMemoryText(){const m=existMemory();let t="";if(m.name)t+=" User name: "+m.name+".";if(m.pref)t+=" Preferences: "+m.pref+".";if(m.facts)t+=" Remembered facts: "+String(m.facts).replace(/\n/g,"; ")+".";return t;}
+function saveMemory(){const m={name:$("memName").value.trim(),pref:$("memPref").value.trim(),facts:$("memFacts").value.trim()};localStorage.setItem("exist_memory",JSON.stringify(m));$("memStatus").textContent="Memory saved on this device ✅";hist("Memory","saved");renderDashboard();}
+function clearMemory(){localStorage.removeItem("exist_memory");$("memName").value=$("memPref").value=$("memFacts").value="";$("memStatus").textContent="Memory cleared.";renderDashboard();}
+function loadMemoryUI(){const m=existMemory();if($("memName")){$("memName").value=m.name||"";$("memPref").value=m.pref||"";$("memFacts").value=m.facts||"";}}
+let agentChecklist=[];
+function agentPlan(){const g=$("agentGoal").value.trim();if(!g)return;
+ const steps=["Define success: what does done look like for “"+g+"”?","Research: market, competitors, costs, rules","Prepare resources: budget, tools, people, time","Build a small first version (MVP) and test it","Get feedback from real users","Fix problems and improve","Launch publicly and promote","Measure results weekly and repeat what works"];
+ agentChecklist=steps.map((t,i)=>({t,done:false}));
+ try{localStorage.setItem("exist_agent",JSON.stringify({goal:g,steps:agentChecklist}))}catch(e){}
+ $("agentOut").textContent="🎯 Goal: "+g+"\n\nPlan:\n"+steps.map((t,i)=>(i+1)+". "+t).join("\n");
+ renderAgentSteps();hist("Agent",g);renderDashboard();}
+function renderAgentSteps(){const box=$("agentSteps");if(!box)return;box.innerHTML="";
+ agentChecklist.forEach((s,i)=>{const l=document.createElement("label");l.style.cssText="display:flex;gap:8px;align-items:flex-start;margin:6px 0";
+ const c=document.createElement("input");c.type="checkbox";c.checked=!!s.done;c.style.width="auto";
+ c.onchange=()=>{agentChecklist[i].done=c.checked;try{const a=JSON.parse(localStorage.getItem("exist_agent")||"{}");a.steps=agentChecklist;localStorage.setItem("exist_agent",JSON.stringify(a))}catch(e){}renderDashboard();};
+ l.appendChild(c);l.appendChild(document.createTextNode(s.t));box.appendChild(l);});}
+async function agentExecute(kind){const g=$("agentGoal").value.trim();if(!g){$("agentResult").textContent="Write a goal first.";return;}
+ $("agentResult").textContent="Working…";
+ const prompt=kind==="writing"?("Write ready-to-use content (post, caption, short description) for this goal: "+g):("Research brief with key facts, risks, costs and next actions for this goal: "+g);
+ const ans=await askAI(prompt);
+ $("agentResult").textContent=ans||("Local mode — "+kind+" starter for “"+g+"”:\n• Audience: who is it for?\n• Offer: what exactly do they get?\n• Price / cost: keep it realistic\n• Channel: Facebook / WhatsApp / website\n• First action today: contact 5 real people and ask.\nOnline AI was unavailable; try again for a full "+kind+" result.");
+ hist("Agent "+kind,g);}
+document.addEventListener("change",async e=>{
+ if(e.target&&e.target.id==="docIn"){const f=e.target.files[0];if(!f)return;
+  if(f.type==="application/pdf"||/\.pdf$/i.test(f.name)){$("docOut").textContent="Reading PDF…";
+   try{const buf=await f.arrayBuffer();const raw=new TextDecoder("latin1").decode(buf);
+    const texts=[...raw.matchAll(/\(([^()]{2,})\)\s*Tj/g)].map(m=>m[1].replace(/\\([()\\])/g,"$1"));
+    $("docText").value=texts.join(" ")||"";
+    $("docOut").textContent=texts.length?"PDF text extracted locally. Now summarize.":"Could not extract text from this PDF locally (it may be scanned images). Paste text instead.";
+   }catch(err){$("docOut").textContent="PDF read failed. Paste text instead.";}}
+  else{const r=new FileReader();r.onload=()=>{$("docText").value=String(r.result||"");$("docOut").textContent="File loaded: "+f.name;};r.readAsText(f);}}
+});
+function localSummary(text){const clean=text.replace(/\s+/g," ").trim();if(!clean)return"";
+ const sents=clean.match(/[^.!?।]+[.!?।]?/g)||[clean];
+ const freq={};clean.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu,"").split(/\s+/).forEach(w=>{if(w.length>3)freq[w]=(freq[w]||0)+1});
+ const scored=sents.map((s,i)=>({s:s.trim(),i,score:s.toLowerCase().split(/\s+/).reduce((a,w)=>a+(freq[w.replace(/[^\p{L}\p{N}]/gu,"")]||0),0)}));
+ const top=scored.slice().sort((a,b)=>b.score-a.score).slice(0,5).sort((a,b)=>a.i-b.i).map(x=>"• "+x.s).join("\n");
+ const words=clean.split(/\s+/).length;
+ return "Words: "+words+" • Sentences: "+sents.length+"\n\nKey points:\n"+top;}
+async function summarizeDoc(useAI){const t=$("docText").value.trim();if(!t){$("docOut").textContent="Load or paste a document first.";return;}
+ if(useAI){$("docOut").textContent="Summarizing with AI…";const ans=await askAI("Summarize this document clearly with key points and action items:\n"+t.slice(0,6000));
+  $("docOut").textContent=ans||("Online AI unavailable. Local summary:\n\n"+localSummary(t));}
+ else $("docOut").textContent=localSummary(t);
+ hist("Document","summary");}
+async function codeHelp(mode){const q=$("codeIn").value.trim();if(!q)return;const lang=$("codeLang").value;
+ $("codeOut").textContent="Working…";
+ const prompt=mode==="write"?("Write clean "+lang+" code for: "+q+". Include brief usage notes."):mode==="explain"?("Explain this "+lang+" code simply, step by step:\n"+q):("Fix bugs in this "+lang+" code, show corrected code and what was wrong:\n"+q);
+ const ans=await askAI(prompt);
+ $("codeOut").textContent=ans||"Online AI unavailable right now. Local tip: check brackets, variable names, and console errors; paste a smaller piece and try again.";
+ hist("Code",mode+" "+lang);}
+function solveMath(){let expr=$("mathIn").value.trim();if(!expr)return;
+ try{
+  if(!/^[0-9+\-*/().,%^ sqrtc o tanlgpiex]+$/i.test(expr.replace(/sqrt|sin|cos|tan|log|pi/gi,"")))throw new Error("bad");
+  let js=expr.replace(/×/g,"*").replace(/÷/g,"/").replace(/\^/g,"**")
+   .replace(/\bsqrt\s*\(/gi,"Math.sqrt(").replace(/\bsin\s*\(/gi,"Math.sin(")
+   .replace(/\bcos\s*\(/gi,"Math.cos(").replace(/\btan\s*\(/gi,"Math.tan(")
+   .replace(/\blog\s*\(/gi,"Math.log10(").replace(/\bpi\b/gi,"Math.PI").replace(/\be\b/gi,"Math.E");
+  if(/[^0-9+\-*/().,%\sA-Za-z]/.test(js))throw new Error("bad");
+  const val=Function('"use strict";return('+js+")")();
+  if(typeof val!=="number"||!isFinite(val))throw new Error("bad");
+  $("mathOut").textContent=expr+" = "+(Math.round(val*1e10)/1e10);hist("Math",expr);
+ }catch(e){$("mathOut").textContent="Could not solve. Use numbers and + − * / ^ % ( ) sqrt() sin() cos() tan() log() pi e";}}
+function liveTranslateVoice(){micTo(null,async t=>{if(!t){$("liveTrOut").textContent="Could not hear — try again, or use Chrome/Android for voice input.";return;}$("liveTrOut").textContent="Heard: "+t+"\nTranslating…";
+ const target=($("liveTrTarget")&&$("liveTrTarget").value)||"en";
+ const ans=await askAI("Translate to "+langName(target)+". Reply with only the translation: "+t);
+ $("liveTrOut").textContent=ans||t;if(ans)speak(ans);hist("Live translate",t);});}
+let analyzeURL="";
+document.addEventListener("change",e=>{if(e.target&&e.target.id==="analyzeIn"){const f=e.target.files[0];if(!f)return;
+ analyzeURL=URL.createObjectURL(f);const img=$("analyzeImg");img.src=analyzeURL;img.style.display="block";}});
+function analyzeImage(){const img=$("analyzeImg");if(!img.src){$("analyzeOut").textContent="Choose an image first.";return;}
+ const cv=document.createElement("canvas");const W=120,H=Math.max(1,Math.round(120*(img.naturalHeight||1)/(img.naturalWidth||1)));
+ cv.width=W;cv.height=H;const ctx=cv.getContext("2d");ctx.drawImage(img,0,0,W,H);
+ let data;try{data=ctx.getImageData(0,0,W,H).data}catch(e){$("analyzeOut").textContent="Cannot read pixels.";return;}
+ let r=0,g=0,b=0,n=0;const buckets={};
+ for(let i=0;i<data.length;i+=16){r+=data[i];g+=data[i+1];b+=data[i+2];n++;
+  const key=[data[i],data[i+1],data[i+2]].map(v=>Math.round(v/64)*64).join(",");
+  buckets[key]=(buckets[key]||0)+1;}
+ r=Math.round(r/n);g=Math.round(g/n);b=Math.round(b/n);
+ const bright=Math.round((0.299*r+0.587*g+0.114*b)/255*100);
+ const top=Object.entries(buckets).sort((a,b2)=>b2[1]-a[1]).slice(0,5).map(([k])=>"rgb("+k+")").join(", ");
+ $("analyzeOut").textContent="Size: "+img.naturalWidth+" × "+img.naturalHeight+" px\nAverage color: rgb("+r+", "+g+", "+b+")\nBrightness: "+bright+"% ("+(bright>60?"bright":bright<35?"dark":"balanced")+")\nMain colors: "+top;
+ hist("Image analyze",img.naturalWidth+"x"+img.naturalHeight);}
+async function ocrImage(){const img=$("analyzeImg");if(!img.src){$("analyzeOut").textContent="Choose an image first.";return;}
+ $("analyzeOut").textContent="Reading text (OCR)…";
+ try{
+  if(!window.Tesseract){await new Promise((res,rej)=>{const sc=document.createElement("script");
+   sc.src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";sc.onload=res;sc.onerror=rej;document.head.appendChild(sc);});}
+  const out=await Tesseract.recognize(img.src,"eng+ben");
+  $("analyzeOut").textContent="OCR text:\n"+((out.data&&out.data.text||"").trim()||"(no text found)");
+ }catch(e){$("analyzeOut").textContent="OCR unavailable (needs internet). Basic analyze still works locally.";}
+ hist("OCR","image");}
+let screenStream=null;
+async function startScreen(){try{screenStream=await navigator.mediaDevices.getDisplayMedia({video:true});
+ const v=$("screenVideo");v.srcObject=screenStream;v.style.display="block";
+ screenStream.getVideoTracks()[0].onended=stopScreen;
+ $("screenOut").textContent="Screen sharing started ✅";}catch(e){$("screenOut").textContent="Screen share not allowed / not supported on this device.";}}
+function stopScreen(){if(screenStream){screenStream.getTracks().forEach(t=>t.stop());screenStream=null;}
+ const v=$("screenVideo");if(v){v.srcObject=null;v.style.display="none";}}
+function screenAsk(){const v=$("screenVideo"),cv=$("screenCanvas");
+ if(v&&v.videoWidth){cv.width=v.videoWidth;cv.height=v.videoHeight;cv.getContext("2d").drawImage(v,0,0);
+  const img=$("screenShot");img.src=cv.toDataURL("image/jpeg",0.85);img.style.display="block";}
+ const q=$("screenQ").value.trim()||"Help me with what is on my screen";
+ $("screenOut").textContent="Thinking…";
+ askAI(q+" (User is sharing their screen; answer based on their description.)").then(ans=>{
+  $("screenOut").textContent=ans||localReply(q);});hist("Screen",q);}
+async function researchMode(){const q=$("researchQ").value.trim();if(!q)return;
+ const links=[["Google","https://www.google.com/search?q="],["Wikipedia","https://en.wikipedia.org/w/index.php?search="],
+ ["YouTube","https://www.youtube.com/results?search_query="],["News","https://news.google.com/search?q="]]
+ .map(([n,u])=>n+": "+u+encodeURIComponent(q)).join("\n");
+ $("researchOut").textContent="Researching…";
+ const ans=await askAI("Research brief: key facts, pros, cons, costs, risks and sources to check for: "+q);
+ $("researchOut").textContent=(ans||"Online AI unavailable. Use the source links below.")+"\n\nSources:\n"+links;
+ hist("Research",q);}
+function renderDashboard(){const box=$("dashOut");if(!box)return;
+ const m=existMemory();let h=[];try{h=JSON.parse(localStorage.getItem("exist_hist")||localStorage.getItem("rahat_ai_hist")||"[]")}catch(e){}
+ let agent=null;try{agent=JSON.parse(localStorage.getItem("exist_agent")||"null")}catch(e){}
+ const done=agent&&agent.steps?agent.steps.filter(s=>s.done).length:0;
+ const total=agent&&agent.steps?agent.steps.length:0;
+ box.textContent="👤 "+(m.name||"Rahat")+"\n🌐 Language: "+langName(selectedLang())+
+ "\n🧠 Memory: "+(m.name||m.pref||m.facts?"saved":"not set yet")+
+ "\n🤖 Agent goal: "+(agent&&agent.goal?agent.goal:"none")+(total?" ("+done+"/"+total+" steps done)":"")+
+ "\n🕘 Recent activity: "+h.length+" items"+
+ (h.length?"\n"+h.slice(0,5).map(x=>"• "+(x.type||x.t||"")+" "+(x.text||x.q||"")).join("\n"):"")+
+ "\n\nTools: Chat • Agent • Image • Live Video • Voice • Music • Video • Photo • Writing • Translate • Docs • Code • Math • Screen • Research";}
+(function initSmart(){loadMemoryUI();
+ const sel=$("liveTrTarget");if(sel&&typeof LANGS!=="undefined"){sel.innerHTML=LANGS.map(l=>'<option value="'+l[0]+'">'+l[1]+"</option>").join("");sel.value="en";}
+ try{const a=JSON.parse(localStorage.getItem("exist_agent")||"null");
+  if(a&&a.goal){$("agentGoal").value=a.goal;agentChecklist=a.steps||[];renderAgentSteps();}}catch(e){}
+ renderDashboard();})();
 </script>
 <div id="existMascot" title="Exist" style="position:fixed;right:16px;bottom:92px;width:64px;height:64px;z-index:9999;pointer-events:none;animation:existFloat 2.2s ease-in-out infinite"><div style="width:58px;height:58px;border-radius:50% 50% 46% 46%;background:linear-gradient(145deg,#a78bfa,#ec4899);position:relative;box-shadow:0 10px 25px rgba(0,0,0,.35)"><div style="position:absolute;left:15px;top:24px;width:8px;height:12px;border-radius:50%;background:#fff"></div><div style="position:absolute;right:15px;top:24px;width:8px;height:12px;border-radius:50%;background:#fff"></div><div style="position:absolute;left:23px;top:40px;width:12px;height:6px;border-bottom:3px solid #fff;border-radius:50%"></div><div style="position:absolute;left:24px;top:-10px;width:4px;height:14px;background:#facc15;border-radius:4px;transform:rotate(12deg)"></div><div style="position:absolute;left:20px;top:-16px;width:12px;height:12px;border-radius:50%;background:#facc15"></div></div></div><style>@keyframes existFloat{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-12px) rotate(3deg)}} .exist-working #existMascot{animation-duration:.55s}</style><script>const _f=window.fetch;window.fetch=async(...a)=>{document.body.classList.add('exist-working');try{return await _f(...a)}finally{document.body.classList.remove('exist-working')}}</script></body>
 </html>
