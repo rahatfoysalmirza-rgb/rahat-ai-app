@@ -519,8 +519,30 @@ async function fetchAI(url,opts,ms,allowHtml){
   }catch(e){return null;}finally{clearTimeout(to);}
 }
 const sleepMs=ms=>new Promise(r=>setTimeout(r,ms));
+
+/* Reply language = question language, always. Selector never overrides the question. */
+function replyLang(text){
+  const t=String(text||""), s=t.toLowerCase();
+  const rules=[[/[\u0980-\u09FF]/,"bn"],[/[\u0B80-\u0BFF]/,"ta"],[/[\u0C00-\u0C7F]/,"te"],[/[\u0C80-\u0CFF]/,"kn"],[/[\u0D00-\u0D7F]/,"ml"],[/[\u0A80-\u0AFF]/,"gu"],[/[\u0A00-\u0A7F]/,"pa"],[/[\u0D80-\u0DFF]/,"si"],[/[\u1000-\u109F]/,"my"],[/[\u0E00-\u0E7F]/,"th"],[/[\u3040-\u30FF]/,"ja"],[/[\uAC00-\uD7AF]/,"ko"],[/[\u4E00-\u9FFF]/,"zh"],[/[\u0590-\u05FF]/,"he"],[/[\u0370-\u03FF]/,"el"],[/[\u1200-\u137F]/,"am"]];
+  for(const [re,c] of rules)if(re.test(t))return c;
+  if(/[\u0900-\u097F]/.test(t))return "hi";
+  if(/[\u0600-\u06FF]/.test(t))return /[\u0679\u0688\u0691\u06BA\u06BE\u06D2]/.test(t)?"ur":"ar";
+  if(/[\u0400-\u04FF]/.test(t))return /[іїєґ]/i.test(t)?"uk":"ru";
+  /* Roman Bangla */
+  if(/\b(ami|tumi|kemon acho|ki khobor|bhalo|valo|dhonnobad|bolen|bolo|koro|korbo|lagbe|chai|ache|hobe|ekhon|ajke|kalke|tumar|tomar|amar|kivabe|keno|kothay)\b/.test(s))return "bn";
+  /* Other Latin-script languages by strong marker words */
+  const latin=[["it",/\b(ciao|grazie|come stai|buongiorno|per favore|voglio|dammi|idea di|azienda|nome della|chi sei|cosa puoi)\b/],
+    ["es",/\b(hola|gracias|como estas|buenos dias|por favor|quiero|dame|idea de negocio|quien eres|que puedes)\b/],
+    ["fr",/\b(bonjour|merci|comment allez|je veux|donne moi|idee de|qui es tu|que peux)\b/],
+    ["de",/\b(hallo|danke|wie geht|ich will|gib mir|geschaftsidee|wer bist|was kannst)\b/],
+    ["pt",/\b(ola|obrigado|como voce|eu quero|me de|ideia de negocio|quem e voce)\b/],
+    ["tr",/\b(merhaba|tesekkur|nasilsin|istiyorum|bana ver|is fikri|sen kimsin)\b/],
+    ["id",/\b(halo|terima kasih|apa kabar|saya mau|beri saya|ide bisnis|siapa kamu)\b/]];
+  for(const [c,re] of latin)if(re.test(s))return c;
+  return "en"; /* Latin default: English, regardless of selector */
+}
 async function askAI(q,onStatus){
-  const code=detectLang(q);
+  const code=replyLang(q);
   if(typeof askWithOwnKey==="function"){try{const own=await askWithOwnKey(q,code);if(own)return own;}catch(e){}}
   const mem=(typeof existMemoryText==="function")?existMemoryText():"";
   const deep=($("deepThink")&&$("deepThink").checked)?" Think step by step carefully, check your reasoning, then give a clear final answer.":" Reply briefly and warmly.";
@@ -528,24 +550,25 @@ async function askAI(q,onStatus){
   const enc=encodeURIComponent(prompt);
   const allowHtml=/HTML|website|web app/i.test(q);
   const post=(url,body)=>({method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  const chat=(url,model)=>fetchAI(url,post(null,{model:model,messages:[{role:"user",content:prompt}]}),30000,allowHtml);
   const attempts=[
-    ["Pollinations ovh-reasoning",()=>fetchAI("https://text.pollinations.ai/"+enc+"?model=ovh-reasoning",null,25000,allowHtml)],
+    ["Kilo free",()=>chat("https://ai-gateway.kilo.ai/api/v1/chat/completions","kilo-auto/free")],
+    ["Kilo Solar free",()=>chat("https://ai-gateway.kilo.ai/api/v1/chat/completions","upstage/solar-mini-4-5-free")],
+    ["OVH Mistral",()=>chat("https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions","Mistral-Small-3.2-24B-Instruct-2506")],
+    ["OVH Llama",()=>chat("https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions","Meta-Llama-3_3-70B-Instruct")],
     ["Pollinations openai-fast",()=>fetchAI("https://text.pollinations.ai/"+enc+"?model=openai-fast",null,25000,allowHtml)],
-    ["Pollinations gen",()=>fetchAI("https://gen.pollinations.ai/text/"+enc,null,25000,allowHtml)],
-    ["Pollinations POST",()=>fetchAI("https://text.pollinations.ai/openai",post(null,{model:"openai-fast",messages:[{role:"user",content:prompt}]}),25000,allowHtml)],
-    ["LLM7",()=>fetchAI("https://api.llm7.io/v1/chat/completions",post(null,{model:"default",messages:[{role:"user",content:prompt}]}),20000,allowHtml)],
-    ["Pollinations default",()=>fetchAI("https://text.pollinations.ai/"+enc,null,25000,allowHtml)]
+    ["LLM7",()=>fetchAI("https://api.llm7.io/v1/chat/completions",post(null,{model:"default",messages:[{role:"user",content:prompt}]}),20000,allowHtml)]
   ];
   const deadline=Date.now()+70000;
   for(let round=0;round<2;round++){
     for(let i=0;i<attempts.length;i++){
       if(Date.now()>deadline)return null;
-      if(onStatus)onStatus("Exist is typing… online AI চেষ্টা করছি ("+attempts[i][0]+(round?", আবার":"")+")");
+      if(onStatus)onStatus(code==="bn"?"Exist লিখছে… online AI চেষ্টা করছি ("+attempts[i][0]+(round?", আবার":"")+")":"Exist is typing… trying online AI ("+attempts[i][0]+(round?", again":"")+")");
       const t=await attempts[i][1]();
       if(t)return t;
       await sleepMs(round?2500:700);
     }
-    if(round===0){if(onStatus)onStatus("Exist is typing… free service ব্যস্ত, আবার চেষ্টা করছি");await sleepMs(4000);}
+    if(round===0){if(onStatus)onStatus(code==="bn"?"Exist লিখছে… free service ব্যস্ত, আবার চেষ্টা করছি":"Exist is typing… free service is busy, retrying");await sleepMs(4000);}
   }
   return null;
 }
@@ -561,7 +584,7 @@ function localMath(q){
     if(typeof v==="number"&&isFinite(v))return m[0].trim()+" = "+(Math.round(v*1e10)/1e10);}catch(e){}
   return null;
 }
-function localReply(q){
+function localReplyBn(q){
   const s=String(q||"").toLowerCase().trim();
   const bn=/[\u0980-\u09FF]/.test(q);
   const math=localMath(q); if(math)return math;
@@ -605,7 +628,10 @@ function localReply(q){
     return pickLocal(["মনে রেখো রাহাত — আজকের কষ্টই আগামীকালের শক্তি। ছোট ছোট পদক্ষেপই বড় সফলতা আনে। থেমো না, এগিয়ে যাও। 💪",
       "মন খারাপ হলে একটু বিশ্রাম নাও রাহাত। তুমি অনেক দূর এসেছ, সামনে আরও ভালো দিন আসবে ইনশাআল্লাহ।"]);
   if(/ব্যবসা|business|আইডিয়া|idea/.test(s))
-    return "ব্যবসার আইডিয়া:\n1) বাসায় বাসায় গ্রোসারি ডেলিভারি (Apon Super Shop)\n2) অনলাইন গ্যাজেট শপ (টঙ দোকান)\n3) ইভেন্ট সার্ভিস (উৎসব)\n4) ছোট ব্যবসার জন্য AI সার্ভিস\nযেকোনো একটা নিয়ে বিস্তারিত চাইলে বলো।";
+    return pickLocal([
+      "নতুন ব্যবসার আইডিয়া:\n1) বাসায় গিয়ে মোবাইল/ল্যাপটপ মেরামত সার্ভিস\n2) বয়স্কদের জন্য বাজার ও ওষুধ পৌঁছে দেওয়ার সার্ভিস\n3) ছোট দোকানের জন্য ফেসবুক পেজ ও ছবি সাজিয়ে দেওয়ার সার্ভিস\n4) বাসা বদলের প্যাকিং সার্ভিস\nকোনটা নিয়ে বিস্তারিত প্ল্যান চাও বলো।",
+      "নতুন ব্যবসার আইডিয়া:\n1) অফিসে দুপুরের খাবার ডেলিভারি (সাবস্ক্রিপশন)\n2) পোষা প্রাণীর খাবার ও যত্নের হোম সার্ভিস\n3) পুরনো ফোন কিনে মেরামত করে বিক্রি\n4) অনলাইনে ভাষা শেখানো (বাংলা/ইতালিয়ান)\nকোনটা নিয়ে বিস্তারিত প্ল্যান চাও বলো।",
+      "নতুন ব্যবসার আইডিয়া:\n1) বিয়ে/অনুষ্ঠানের জন্য মোবাইলে ভিডিও বানানোর সার্ভিস\n2) বাসায় গিয়ে গাড়ি ধোয়া ও পরিষ্কার\n3) ছাত্রদের জন্য নোট ও প্রিন্ট ডেলিভারি\n4) ছোট ব্যবসার হিসাব রাখার সার্ভিস\nকোনটা নিয়ে বিস্তারিত প্ল্যান চাও বলো।"]);
   if(/poem|কবিতা/.test(s))return "স্বপ্ন দেখি আকাশ ছোঁয়ার,\nপথ যতই হোক কঠিন।\nহাল ছাড়ি না কোনোদিন,\nজয় আসবেই একদিন। 🌟";
   if(/caption|ক্যাপশন|গল্প|story/.test(s))return "নিশ্চয়ই! কোন বিষয়ে caption/গল্প চাও — ব্যবসা, ভ্রমণ, নাকি ব্যক্তিগত পোস্ট? বিষয়টা বললেই লিখে দিচ্ছি। Tools-এর Writing-এও বানাতে পারো।";
   if(/ছবি|image|photo|picture/.test(s))return "ছবি বানাতে Tools থেকে 🎨 Image-এ যাও, English-এ বর্ণনা লিখলেই সবচেয়ে ভালো ছবি আসবে। চাইলে এখানে বর্ণনাটা বলো, আমি prompt সাজিয়ে দিই।";
@@ -622,25 +648,97 @@ function localReply(q){
     return pickLocal(["ঠিক আছে রাহাত। তাহলে পরেরটা বলো — কী করব এখন?","আচ্ছা। আর কিছু জানতে বা বানাতে চাইলে বলো।"]);
   if(/^(না|no|না না)[\s!।.]*$/.test(s))return "আচ্ছা রাহাত, সমস্যা নেই। অন্য কিছু লাগলে বলো।";
   if(/ভালো|good|nice|great|সুন্দর|দারুণ/.test(s))return pickLocal(["শুনে ভালো লাগল রাহাত! 😊 আর কী করতে পারি?","ধন্যবাদ রাহাত! বলো, এরপর কী?"]);
-  if(bn)return pickLocal([
+  return pickLocal([
     "“"+q+"” — এটা নিয়ে আমি ভাবছি রাহাত। আরেকটু বিস্তারিত বলবে? তাহলে ঠিকঠাক উত্তর দিতে পারব। চাইলে ছবি, লেখা বা ব্যবসার আইডিয়াও বানিয়ে দিতে পারি।",
     "বুঝলাম রাহাত। এই বিষয়ে তুমি ঠিক কী জানতে চাও — তথ্য, পরামর্শ, নাকি কিছু বানিয়ে দেব? একটু খুলে বলো।",
     "ভালো প্রশ্ন। আমার online brain এখন ব্যস্ত, তাই গভীর উত্তরটা একটু পরে আবার জিজ্ঞেস কোরো। এর মধ্যে চাইলে Tools থেকে ছবি/ভিডিও/লেখা বানিয়ে নাও।",
     "রাহাত, এটা আমি নোট করে রাখলাম। আরেকভাবে প্রশ্নটা করলে হয়তো এখনই উত্তর দিতে পারব — বা বলো, অন্য কী সাহায্য লাগবে?"]);
+}
+
+function localReplyEn(q){
+  const s=String(q||"").toLowerCase().trim();
+  const math=localMath(q); if(math)return math;
+  if(/company.*name|name of (your|the) company|which company/.test(s))
+    return "My company / app name is Exist. I am Rahat Foysal Mirza's own AI app.";
+  if(/owner|who made|who created|who built|founder|who owns/.test(s))
+    return "My owner and creator is Rahat Foysal Mirza. I am his own AI app — Exist.";
+  if(/what did you understand|did you understand|do you understand/.test(s))
+    return pickLocal(["I understood, Rahat — you want to talk naturally and get proper answers from me. Tell me, what would you like to know now?",
+      "Yes, I understood. You ask, and I answer as Exist. Go ahead with your next question.",
+      "I understood. My earlier reply was repetitive — that is fixed now. What help do you need?"]);
+  if(/how are you|how is it going|how's it going/.test(s))
+    return pickLocal(["I am doing well, Rahat, thank you! 😊 How are you? What shall we make today — an image, a video, or some writing?",
+      "Alhamdulillah, I am well. How are you, Rahat?",
+      "I am good! It is nice talking with you. Tell me, what shall we work on today?"]);
+  if(/^(hello|hi|hey|assalamu|salam)[\s!.]*$/.test(s)||/^(hello|hi|hey)\b/.test(s))
+    return pickLocal(["Hello Rahat! 👋 I am Exist. How are you? How can I help today?",
+      "Hi Rahat! Tell me, what do you want to know or create?",
+      "Wa alaikum assalam, Rahat! How are you?"]);
+  if(/who are you|your name|what is exist|what are you/.test(s))
+    return "I am Exist — Rahat Foysal Mirza's own AI app. Chat, images, video, music, voice, writing and a website builder, all in one place.";
+  if(/who is rahat|rahat foysal/.test(s))
+    return "Rahat Foysal Mirza is my owner. He lives in Albano Laziale, Italy, and is a Bangladeshi entrepreneur — Tong Dukan, Utsab and Exist are his projects.";
+  if(/what can you do|your features|help me|capabilities/.test(s))
+    return "I can:\n💬 Chat and translate in all languages\n🎨 Create images\n🎬 Make videos and 🎵 music\n🎙️ Talk by voice, live video talk\n✍️ Write captions, stories, poems and business posts\n🛠️ Build websites/apps (in Tools)\nTell me where to start.";
+  if(/what time|time now|current time/.test(s))
+    return "The time is now "+new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})+".";
+  if(/what day|today.*date|current date/.test(s))
+    return "Today is "+new Date().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+".";
+  if(/thank/.test(s))return pickLocal(["You are welcome, Rahat! 😊 Tell me if you need anything else.","Anytime, Rahat! What else can I do for you?"]);
+  if(/bye|good ?night|going to sleep/.test(s))
+    return "Good night, Rahat, sleep well. 🌙 We will talk again tomorrow, InshaAllah.";
+  if(/good morning/.test(s))return "Good morning, Rahat! ☀️ Have a great day. What shall we start with?";
+  if(/joke|make me laugh/.test(s))
+    return pickLocal(["Teacher: What is 2 + 2? Student: Sir, first tell me — is this maths class or a riddle contest? 😄",
+      "Doctor: You need rest. Patient: Then I will pay the bill later — I am resting now! 😄"]);
+  if(/weather|rain today|how hot/.test(s))
+    return "I cannot see live weather right now, Rahat. Your phone's weather app will have the exact update. Ask me anything else.";
+  if(/love you|i like you/.test(s))return "I like you a lot too, Rahat! ❤️ You are my owner — I exist for you.";
+  if(/motivat|depressed|sad|feeling down|give up/.test(s))
+    return pickLocal(["Remember, Rahat — today's hardship is tomorrow's strength. Small steps build big success. Do not stop, keep going. 💪",
+      "If you feel low, take a little rest, Rahat. You have come a long way, and better days are coming, InshaAllah."]);
+  if(/business|idea|startup|earn money/.test(s))
+    return pickLocal([
+      "Fresh business ideas:\n1) Mobile/laptop repair at home\n2) Grocery and medicine delivery for elderly people\n3) Facebook page and photo setup service for small shops\n4) House-moving packing service\nTell me which one you want a detailed plan for.",
+      "Fresh business ideas:\n1) Office lunch delivery by subscription\n2) Pet food and pet-care home service\n3) Buy old phones, repair and resell them\n4) Online language lessons (Bangla/Italian)\nTell me which one you want a detailed plan for.",
+      "Fresh business ideas:\n1) Mobile video-making service for weddings/events\n2) Car washing and cleaning at home\n3) Notes and printing delivery for students\n4) Bookkeeping service for small businesses\nTell me which one you want a detailed plan for."]);
+  if(/poem|poetry/.test(s))return "I dream of touching the sky,\nhowever hard the road may be.\nI never give up, not one day —\nvictory will come to me. 🌟";
+  if(/caption|story/.test(s))return "Of course! What topic do you want the caption/story about — business, travel, or a personal post? Tell me the topic and I will write it. You can also use Writing in Tools.";
+  if(/image|photo|picture|draw/.test(s))return "To make an image, go to 🎨 Image in Tools and describe it — English descriptions give the best results. Or tell me the description here and I will prepare the prompt.";
+  if(/video/.test(s))return "To make a video, go to 🎬 Video in Tools and write a title — an animated video will be created. For live video talk, open Live Video Talk.";
+  if(/music|song/.test(s))return "To make music, pick a mood in 🎵 Music in Tools — happy, calm, romantic, whichever you like. You can record and download it too.";
+  if(/voice|talk to me|speak/.test(s))return "Tap the mic button below to talk, or open Voice / Live Video Talk in Tools. I will listen and reply out loud.";
+  if(/website|build.*app|builder/.test(s))return "To build a website/app, go to 🛠️ Builder / Agent in Tools — describe what you want and you will get a preview and a download.";
+  if(/account|gmail|facebook|youtube|tiktok|instagram|sign ?up/.test(s))return "Step-by-step account guides are in Tools → 🛠️ Builder / Agent → Account. You must enter your own password and codes — never share them with anyone.";
+  if(/\bapi\b/.test(s))return "An API is like a key — with it, Exist can use a big AI company's fast brain, and usage then costs money. Without a key, everything stays free. To add one: Tools → Builder → API.";
+  if(/price|cost|money|free|charge/.test(s))return "No money will be charged now, Rahat — all Exist features are running free. Cost only starts if you add your own paid API key.";
+  if(/italy|rome/.test(s))return "You are in Italy now, Rahat, in Albano Laziale. Ask me anything about Italy — language, work, or places to visit.";
+  if(/bangladesh/.test(s))return "Bangladesh is your home country, Rahat — your family and businesses are there. What would you like to know?";
+  if(/^(yes|ok|okay|alright|hmm)[\s!.]*$/.test(s))
+    return pickLocal(["Alright, Rahat. What next — what shall I do now?","Okay. Tell me if you want to know or create anything else."]);
+  if(/^(no|nope)[\s!.]*$/.test(s))return "No problem, Rahat. Tell me if you need anything else.";
+  if(/good|nice|great|beautiful|awesome/.test(s))return pickLocal(["Glad to hear that, Rahat! 😊 What else can I do?","Thank you, Rahat! What is next?"]);
   return pickLocal([
     "Got it, Rahat. Tell me a little more about “"+q+"” and I will help properly. I can also make an image, video, music or writing from Tools.",
     "Good question. My online brain is busy right now — ask me again in a moment, or tell me what you would like to create.",
     "I understand. What exactly would you like — information, advice, or something created for you?"]);
 }
+/* Dispatcher: reply language always matches the question language. */
+function localReply(q){
+  const code=replyLang(q);
+  if(code==="bn")return localReplyBn(q);
+  if(code==="en")return localReplyEn(q);
+  return "(Local mode: I understood your "+langName(code)+" question, but my offline replies are in English for now — ask again when online AI is back for a full "+langName(code)+" answer.)\n"+localReplyEn(q);
+}
 async function sendChat(){
   const q=$("chatIn").value.trim();if(!q)return;
   $("chatIn").value="";addMsg(q,"me");hist("Chat",q);
-  const wait=addMsg("Exist is typing","ai");$("chatStatus").textContent="";
-  let dots=0;const tick=setInterval(()=>{dots=(dots+1)%4;wait.textContent="Exist is typing"+".".repeat(dots);},450);
+  const _rl=replyLang(q);const wait=addMsg(_rl==="bn"?"Exist লিখছে":"Exist is typing","ai");$("chatStatus").textContent="";
+  let dots=0;const tick=setInterval(()=>{dots=(dots+1)%4;wait.textContent=(_rl==="bn"?"Exist লিখছে":"Exist is typing")+".".repeat(dots);},450);
   const ans=await askAI(q,st=>{$("chatStatus").textContent=st;});
   clearInterval(tick);
   wait.textContent=ans||localReply(q);
-  $("chatStatus").textContent=ans?"":"Local reply — free online AI is busy, ask again in a moment for a deeper answer";
+  $("chatStatus").textContent=ans?"":(_rl==="bn"?"Local reply — free online AI ব্যস্ত, গভীর উত্তরের জন্য একটু পরে আবার জিজ্ঞেস করো":"Local reply — free online AI is busy, ask again in a moment for a deeper answer");
   wait.scrollIntoView({behavior:"smooth",block:"end"});
 }
 
