@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Rahat AI — আনলিমিটেড AI App</title>
-<meta name="description" content="Rahat AI: chat, image, voice, music, video, photo editor, writing, translator — unlimited local features, no login.">
+<title>Exist — আনলিমিটেড AI App</title>
+<meta name="description" content="Exist: chat, image, voice, music, video, photo editor, writing, translator — unlimited local features, no login.">
 <meta name="theme-color" content="#0b0714">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Rahat AI">
+<meta name="apple-mobile-web-app-title" content="Exist">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%237c3aed'/%3E%3Ctext x='90' y='118' font-size='88' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'%3ER%3C/text%3E%3C/svg%3E">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%237c3aed'/%3E%3Ctext x='50' y='68' font-size='52' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'%3ER%3C/text%3E%3C/svg%3E">
 <style>
@@ -125,7 +125,7 @@ nav button.on{color:#fff}
 <section class="view" id="v-voice">
   <div class="card"><h2>🎙️ Voice — বলো ও শুনো</h2>
   <p>মাইক বাটনে চাপ দিয়ে কথা বলো, লেখা হয়ে যাবে (Chrome/Android-এ ভালো চলে)। নিচে লিখে শুনতেও পারবে।</p>
-  <textarea id="voiceText" placeholder="এখানে লেখো বা বলো…">আসসালামু আলাইকুম, আমি রাহাত AI। তোমাকে সাহায্য করতে এসেছি।</textarea>
+  <textarea id="voiceText" placeholder="এখানে লেখো বা বলো…">আসসালামু আলাইকুম, আমি Exist। তোমাকে সাহায্য করতে এসেছি।</textarea>
   <div class="row"><button class="btn" onclick="micTo('voiceText')">🎙️ বলো (Speech to Text)</button>
   <button class="ghost" onclick="speak(document.getElementById('voiceText').value)">🔊 শুনো (Text to Speech)</button></div>
   <div class="status" id="voiceStatus"></div></div>
@@ -247,7 +247,7 @@ addMsg("আসসালামু আলাইকুম রাহাত! আম�
 function askChip(t){$("chatIn").value=t;sendChat();}
 function localReply(q){
   const s=q.toLowerCase();
-  if(/তুমি কে|who are you|তোমার নাম/.test(s))return "আমি Rahat AI — রাহাত ফয়সাল মির্জার নিজের AI অ্যাপ। চ্যাট, ছবি, ভিডিও, মিউজিক, ভয়েস, লেখা সব এক জায়গায়, আনলিমিটেড লোকাল ফিচারসহ।";
+  if(/তুমি কে|who are you|তোমার নাম/.test(s))return "আমি Exist — রাহাত ফয়সাল মির্জার নিজের AI অ্যাপ। চ্যাট, ছবি, ভিডিও, মিউজিক, ভয়েস, লেখা সব এক জায়গায়, আনলিমিটেড লোকাল ফিচারসহ।";
   if(/মোটিভেশন|motivat|হতাশ|কষ্ট/.test(s))return "মনে রেখো রাহাত — আজকের কষ্টই আগামীকালের শক্তি। ছোট ছোট পদক্ষেপই বড় সফলতা আনে। থেমো না, এগিয়ে যাও। 💪";
   if(/ব্যবসা|business|আইডিয়া|idea/.test(s))return "ব্যবসার আইডিয়া:\n1) বাসায় বাসায় গ্রোসারি ডেলিভারি (Apon Super Shop)\n2) অনলাইন গ্যাজেট শপ (টঙ দোকান)\n3) ইভেন্ট সার্ভিস (উৎসব)\n4) ছোট ব্যবসার জন্য AI সার্ভিস\nযেকোনো একটা নিয়ে বিস্তারিত চাইলে বলো।";
   if(/poem|কবিতা/.test(s))return "স্বপ্ন দেখি আকাশ ছোঁয়ার,\nপথ যতই হোক কঠিন।\nহাল ছাড়ি না কোনোদিন,\nজয় আসবেই একদিন। 🌟";
@@ -266,7 +266,7 @@ async function sendChat(){
   let ans=null;
   try{
     const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),12000);
-    const r=await fetch("https://text.pollinations.ai/"+encodeURIComponent("You are Rahat AI, a helpful assistant. Reply in the same language as the user (Bangla or English), briefly and warmly. User: "+q),{signal:ctl.signal});
+    const r=await fetch("https://text.pollinations.ai/"+encodeURIComponent("You are Exist, a helpful assistant. Reply in the same language as the user (Bangla or English), briefly and warmly. User: "+q),{signal:ctl.signal});
     clearTimeout(to);
     if(r.ok){const t=(await r.text()).trim();if(t&&t.length>2)ans=t;}
   }catch(e){}
@@ -369,7 +369,7 @@ function stopMusic(){
 /* ---------- video ---------- */
 function makeVideo(){
   const cv=$("vidCanvas"),ctx=cv.getContext("2d");
-  const title=$("vidTitle").value||"Rahat AI",sub=$("vidSub").value||"";
+  const title=$("vidTitle").value||"Exist",sub=$("vidSub").value||"";
   const themes={purple:["#2a0a5e","#ec4899","#f5c451"],green:["#052e1b","#10b981","#f5c451"],
     sunset:["#3b0a2a","#f97316","#fde68a"],ocean:["#041e3a","#0ea5e9","#a5f3fc"]};
   const th=themes[$("vidTheme").value]||themes.purple;
@@ -410,7 +410,7 @@ function makeVideo(){
     ctx.shadowBlur=0;ctx.fillStyle=th[2];ctx.font="600 34px system-ui,sans-serif";
     ctx.globalAlpha=Math.min(1,Math.max(0,(t-0.25)*3));ctx.fillText(sub,360,420);ctx.globalAlpha=1;
     ctx.fillStyle="rgba(255,255,255,.75)";ctx.font="500 24px system-ui,sans-serif";
-    ctx.fillText("Made with Rahat AI",360,660);
+    ctx.fillText("Made with Exist",360,660);
     ctx.fillStyle=th[1];ctx.fillRect(0,714,720*t,6);
     if(t<1)requestAnimationFrame(frame);
     else if(rec&&rec.state==="recording")rec.stop();
@@ -504,7 +504,7 @@ async function translateText(){
 }
 /* PWA manifest (inline) */
 try{
-  const manifest={name:"Rahat AI",short_name:"Rahat AI",start_url:".",display:"standalone",
+  const manifest={name:"Exist",short_name:"Exist",start_url:".",display:"standalone",
     background_color:"#0b0714",theme_color:"#0b0714",
     icons:[{src:"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%237c3aed'/%3E%3Ctext x='256' y='340' font-size='260' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'%3ER%3C/text%3E%3C/svg%3E",sizes:"512x512",type:"image/svg+xml"}]};
   const link=document.createElement("link");link.rel="manifest";
