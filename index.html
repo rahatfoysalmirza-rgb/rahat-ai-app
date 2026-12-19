@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="bn">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Exist — আনলিমিটেড AI App</title>
+<title>Exist — Unlimited AI App</title>
 <meta name="description" content="Exist: chat, image, voice, music, video, photo editor, writing, translator — unlimited local features, no login.">
-<meta name="theme-color" content="#0b0714">
+<meta name="theme-color" content="#ffffff">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -67,35 +67,45 @@ nav button.on{color:#fff}
 <style>body{background:#fff!important;color:#111827!important}.card,.tool,.panel,.box,section,header,nav{background:#fff!important;color:#111827!important;border-color:#e5e7eb!important}input,textarea,select{background:#f9fafb!important;color:#111827!important;border-color:#d1d5db!important}</style></head>
 <body>
 <header>
-  <div class="logo"><div class="mark">R</div>
-    <div><h1>Rahat <span>AI</span></h1><div class="sub">ছবি • ভিডিও • ভয়েস • মিউজিক • চ্যাট — সব এক অ্যাপে</div></div>
+  <div class="logo"><div class="mark">E</div>
+    <div><h1>Exist <span>AI</span></h1><div class="sub">Image • Video • Voice • Music • Chat — all in one app</div></div>
   </div>
   <span class="badge">♾️ Unlimited local features • No login • Free</span>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">
+    <label style="margin:0">🌐 Language<select id="langSel" onchange="onLangChange()"></select></label>
+    <label style="margin:0">🎤 Voice<select id="voiceSel"></select></label>
+    <label style="margin:0">🎚️ Voice style<select id="voicePreset">
+      <option value="normal">Normal</option><option value="cute">Cute</option><option value="deep">Deep</option>
+      <option value="robot">Robot</option><option value="soft">Soft</option><option value="energetic">Energetic</option>
+    </select></label>
+    <button class="ghost" style="margin:18px 0 0" onclick="speak('Hello, I am Exist. I can speak with you.')">▶ Test voice</button>
+  </div>
 </header>
 
 <main>
 <!-- HOME -->
 <section class="view on" id="v-home">
-  <div class="card"><h2>আসসালামু আলাইকুম, রাহাত 👋</h2>
-  <p>নিচের যেকোনো টুল বেছে নাও। লোকাল ফিচারগুলো (মিউজিক, ভিডিও, ফটো এডিট, ভয়েস, লেখা) ব্রাউজারেই চলে — আনলিমিটেড, কোনো খরচ নেই। ছবি ও অনলাইন AI চ্যাট ফ্রি সার্ভিসের ওপর নির্ভর করে, সার্ভিস ব্যস্ত থাকলে লোকাল উত্তর আসবে।</p></div>
+  <div class="card"><h2>Hello, Rahat 👋</h2>
+  <p>Choose any tool below. Local features (music, video, photo edit, voice, writing) run in your browser — unlimited and free. Image and online AI chat use a free service; if it is busy, a local reply is used.</p></div>
   <div class="grid">
-    <button class="tile" onclick="go('chat')"><span class="ic">💬</span>AI Chat<small>যেকোনো প্রশ্ন, বাংলা/English</small></button>
-    <button class="tile" onclick="go('image')"><span class="ic">🎨</span>Image AI<small>লেখা থেকে ছবি বানাও</small></button>
-    <button class="tile" onclick="go('voice')"><span class="ic">🎙️</span>Voice<small>বলো, শুনো — বাংলা/English</small></button>
-    <button class="tile" onclick="go('music')"><span class="ic">🎵</span>Music<small>মুড অনুযায়ী গান বানাও</small></button>
-    <button class="tile" onclick="go('video')"><span class="ic">🎬</span>Video<small>লেখা থেকে অ্যানিমেটেড ভিডিও</small></button>
-    <button class="tile" onclick="go('photo')"><span class="ic">🖼️</span>Photo Edit<small>ফিল্টার, উজ্জ্বলতা, ডাউনলোড</small></button>
-    <button class="tile" onclick="go('write')"><span class="ic">✍️</span>Writing<small>ক্যাপশন, গল্প, কবিতা</small></button>
-    <button class="tile" onclick="go('translate')"><span class="ic">🌐</span>Translator<small>বাংলা ⇄ English</small></button>
+    <button class="tile" onclick="go('chat')"><span class="ic">💬</span>AI Chat<small>Ask anything, any language</small></button>
+    <button class="tile" onclick="go('image')"><span class="ic">🎨</span>Image AI<small>Create images from text</small></button>
+    <button class="tile" onclick="go('live')"><span class="ic">📹</span>Live Video Talk<small>Show on camera and talk</small></button>
+    <button class="tile" onclick="go('voice')"><span class="ic">🎙️</span>Voice<small>Speak and listen</small></button>
+    <button class="tile" onclick="go('music')"><span class="ic">🎵</span>Music<small>Music by mood</small></button>
+    <button class="tile" onclick="go('video')"><span class="ic">🎬</span>Video<small>Animated video from text</small></button>
+    <button class="tile" onclick="go('photo')"><span class="ic">🖼️</span>Photo Edit<small>Filters and download</small></button>
+    <button class="tile" onclick="go('write')"><span class="ic">✍️</span>Writing<small>Captions, stories, poems</small></button>
+    <button class="tile" onclick="go('translate')"><span class="ic">🌐</span>Translator<small>Many languages</small></button>
   </div>
-  <div class="card" style="margin-top:14px"><h2>🕘 History</h2><div class="hist" id="histBox">এখনো কিছু নেই।</div>
-  <button class="ghost" onclick="clearHist()">History মুছুন</button></div>
+  <div class="card" style="margin-top:14px"><h2>🕘 History</h2><div class="hist" id="histBox">Nothing yet.</div>
+  <button class="ghost" onclick="clearHist()">Clear history</button></div>
 </section>
 
 <!-- CHAT -->
 <section class="view" id="v-chat">
   <div class="card"><h2>💬 AI Chat</h2>
-  <p>বাংলা বা English-এ প্রশ্ন করো। অনলাইন থাকলে ফ্রি AI সার্ভিস উত্তর দেবে, না হলে লোকাল স্মার্ট উত্তর আসবে।</p>
+  <p>Ask in any language. Exist auto-detects your language from your writing and replies in the same language.</p>
   <div class="chat" id="chatBox"></div>
   <div class="chips">
     <button class="chip" onclick="askChip('তুমি কে?')">তুমি কে?</button>
@@ -103,9 +113,9 @@ nav button.on{color:#fff}
     <button class="chip" onclick="askChip('ব্যবসার আইডিয়া দাও')">ব্যবসার আইডিয়া</button>
     <button class="chip" onclick="askChip('Write a short poem about success')">Poem</button>
   </div>
-  <textarea id="chatIn" placeholder="এখানে লেখো… / Type here…"></textarea>
-  <div class="row"><button class="btn" onclick="sendChat()">পাঠাও ➤</button>
-  <button class="ghost" onclick="micTo('chatIn')">🎙️ বলো</button></div>
+  <textarea id="chatIn" placeholder="Type here in any language…"></textarea>
+  <div class="row"><button class="btn" onclick="sendChat()">Send ➤</button>
+  <button class="ghost" onclick="micTo('chatIn')">🎙️ Speak</button></div>
   <div class="status" id="chatStatus"></div></div>
 </section>
 
@@ -123,12 +133,28 @@ nav button.on{color:#fff}
 
 <!-- VOICE -->
 <section class="view" id="v-voice">
-  <div class="card"><h2>🎙️ Voice — বলো ও শুনো</h2>
-  <p>মাইক বাটনে চাপ দিয়ে কথা বলো, লেখা হয়ে যাবে (Chrome/Android-এ ভালো চলে)। নিচে লিখে শুনতেও পারবে।</p>
-  <textarea id="voiceText" placeholder="এখানে লেখো বা বলো…">আসসালামু আলাইকুম, আমি Exist। তোমাকে সাহায্য করতে এসেছি।</textarea>
-  <div class="row"><button class="btn" onclick="micTo('voiceText')">🎙️ বলো (Speech to Text)</button>
-  <button class="ghost" onclick="speak(document.getElementById('voiceText').value)">🔊 শুনো (Text to Speech)</button></div>
+  <div class="card"><h2>🎙️ Voice — Speak &amp; Listen</h2>
+  <p>Tap the mic and speak in the selected language, or type and listen. Choose a voice and style at the top.</p>
+  <textarea id="voiceText" placeholder="Type or speak here…">Hello, I am Exist. I am here to help you.</textarea>
+  <div class="row"><button class="btn" onclick="micTo('voiceText')">🎙️ Speak (Speech to Text)</button>
+  <button class="ghost" onclick="speak(document.getElementById('voiceText').value)">🔊 Listen (Text to Speech)</button></div>
   <div class="status" id="voiceStatus"></div></div>
+</section>
+
+
+<!-- LIVE VIDEO TALK -->
+<section class="view" id="v-live">
+  <div class="card"><h2>📹 Live Video Talk</h2>
+  <p>Start the camera, show something, then speak or type. The captured frame is shown in Chat and Exist replies out loud in your language. Note: the reply is based on your words — the free text AI cannot reliably see the frame.</p>
+  <video class="media" id="liveVideo" autoplay playsinline muted style="display:none;background:#000"></video>
+  <canvas id="liveCanvas" width="720" height="540" style="display:none"></canvas>
+  <img class="gen" id="liveShot" alt="Captured camera frame">
+  <div class="row"><button class="btn" onclick="startLive()">📷 Start camera</button>
+  <button class="ghost" onclick="stopLive()">⏹ Stop</button></div>
+  <button class="btn" onclick="liveTalk()">🎙️ Capture &amp; speak</button>
+  <input type="text" id="liveText" placeholder="Or type your question about what you are showing…">
+  <button class="ghost" onclick="liveAsk(document.getElementById('liveText').value)">Capture &amp; ask by text</button>
+  <div class="status" id="liveStatus"></div></div>
 </section>
 
 <!-- MUSIC -->
@@ -193,7 +219,7 @@ nav button.on{color:#fff}
 
 <!-- TRANSLATE -->
 <section class="view" id="v-translate">
-  <div class="card"><h2>🌐 Translator — বাংলা ⇄ English</h2>
+  <div class="card"><h2>🌐 Translator — Many languages</h2>
   <p>সাধারণ শব্দ ও বাক্যের লোকাল অভিধান। অনলাইন থাকলে ফ্রি AI দিয়েও অনুবাদ চেষ্টা করবে।</p>
   <textarea id="trIn" placeholder="লেখো… e.g. ধন্যবাদ / thank you / আমি ভালো আছি">ধন্যবাদ</textarea>
   <button class="btn" onclick="translateText()">অনুবাদ করো</button>
@@ -232,18 +258,74 @@ function hist(type,text){
 }
 function renderHist(){
   let h=[];try{h=JSON.parse(localStorage.getItem("rahat_ai_hist")||"[]");}catch(e){}
-  $("histBox").innerHTML=h.length?h.map(x=>"<div><b>"+esc(x.type)+"</b> — "+esc(x.text)+" <span style='opacity:.6'>("+esc(x.t)+")</span></div>").join(""):"এখনো কিছু নেই।";
+  $("histBox").innerHTML=h.length?h.map(x=>"<div><b>"+esc(x.type)+"</b> — "+esc(x.text)+" <span style='opacity:.6'>("+esc(x.t)+")</span></div>").join(""):"Nothing yet.";
 }
 function clearHist(){localStorage.removeItem("rahat_ai_hist");renderHist();}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 renderHist();
+
+/* ---------- languages, voices ---------- */
+const LANGS=[["en","English","en-US"],["bn","বাংলা (Bangla)","bn-BD"],["hi","हिन्दी (Hindi)","hi-IN"],["ur","اردو (Urdu)","ur-PK"],["ar","العربية (Arabic)","ar-SA"],["it","Italiano","it-IT"],["es","Español","es-ES"],["fr","Français","fr-FR"],["de","Deutsch","de-DE"],["pt","Português","pt-PT"],["ru","Русский","ru-RU"],["zh","中文 (Chinese)","zh-CN"],["ja","日本語 (Japanese)","ja-JP"],["ko","한국어 (Korean)","ko-KR"],["tr","Türkçe","tr-TR"],["id","Bahasa Indonesia","id-ID"],["ms","Bahasa Melayu","ms-MY"],["ta","தமிழ் (Tamil)","ta-IN"],["te","తెలుగు (Telugu)","te-IN"],["ml","മലയാളം (Malayalam)","ml-IN"],["kn","ಕನ್ನಡ (Kannada)","kn-IN"],["pa","ਪੰਜਾਬੀ (Punjabi)","pa-IN"],["gu","ગુજરાતી (Gujarati)","gu-IN"],["mr","मराठी (Marathi)","mr-IN"],["ne","नेपाली (Nepali)","ne-NP"],["si","සිංහල (Sinhala)","si-LK"],["my","မြန်မာ (Burmese)","my-MM"],["th","ไทย (Thai)","th-TH"],["vi","Tiếng Việt","vi-VN"],["fa","فارسی (Persian)","fa-IR"],["ps","پښتو (Pashto)","ps-AF"],["so","Soomaali","so-SO"],["sw","Kiswahili","sw-KE"],["ha","Hausa","ha-NG"],["yo","Yorùbá","yo-NG"],["ig","Igbo","ig-NG"],["am","አማርኛ (Amharic)","am-ET"],["uk","Українська","uk-UA"],["pl","Polski","pl-PL"],["nl","Nederlands","nl-NL"],["sv","Svenska","sv-SE"],["da","Dansk","da-DK"],["no","Norsk","nb-NO"],["fi","Suomi","fi-FI"],["cs","Čeština","cs-CZ"],["el","Ελληνικά (Greek)","el-GR"],["he","עברית (Hebrew)","he-IL"],["ro","Română","ro-RO"],["hu","Magyar","hu-HU"],["bg","Български","bg-BG"],["hr","Hrvatski","hr-HR"],["sr","Српски (Serbian)","sr-RS"],["sk","Slovenčina","sk-SK"],["sl","Slovenščina","sl-SI"],["lt","Lietuvių","lt-LT"],["lv","Latviešu","lv-LV"],["et","Eesti","et-EE"]];
+const langName=c=>(LANGS.find(l=>l[0]===c)||["en","English"])[1];
+const langBCP=c=>(LANGS.find(l=>l[0]===c)||["en","English","en-US"])[2];
+function selectedLang(){const el=$("langSel");return el&&el.value?el.value:"en";}
+function initLangs(){
+  const sel=$("langSel");if(!sel)return;
+  sel.innerHTML=LANGS.map(l=>'<option value="'+l[0]+'">'+esc(l[1])+'</option>').join("");
+  sel.value=localStorage.getItem("exist_lang")||"en"; /* default English */
+  document.documentElement.lang=sel.value;
+  loadVoices();
+}
+function onLangChange(){
+  localStorage.setItem("exist_lang",selectedLang());
+  document.documentElement.lang=selectedLang();
+  loadVoices();
+}
+function loadVoices(){
+  const sel=$("voiceSel");if(!sel||!("speechSynthesis" in window))return;
+  const cur=sel.value, want=selectedLang();
+  const vs=speechSynthesis.getVoices().slice().sort((a,b)=>
+    ((b.lang||"").toLowerCase().startsWith(want)?1:0)-((a.lang||"").toLowerCase().startsWith(want)?1:0));
+  sel.innerHTML='<option value="">Auto voice ('+esc(langName(want))+')</option>'+
+    vs.map(v=>'<option value="'+esc(v.name)+'">'+esc(v.name)+' — '+esc(v.lang)+'</option>').join("");
+  if(cur&&vs.some(v=>v.name===cur))sel.value=cur;
+}
+if("speechSynthesis" in window)speechSynthesis.onvoiceschanged=loadVoices;
+/* Auto-detect language from script; Latin/Arabic/Cyrillic fall back to selector */
+function detectLang(text){
+  const t=String(text||""), sel=selectedLang();
+  const rules=[[/[\u0980-\u09FF]/,"bn"],[/[\u0B80-\u0BFF]/,"ta"],[/[\u0C00-\u0C7F]/,"te"],[/[\u0C80-\u0CFF]/,"kn"],[/[\u0D00-\u0D7F]/,"ml"],[/[\u0A80-\u0AFF]/,"gu"],[/[\u0A00-\u0A7F]/,"pa"],[/[\u0D80-\u0DFF]/,"si"],[/[\u1000-\u109F]/,"my"],[/[\u0E00-\u0E7F]/,"th"],[/[\u3040-\u30FF]/,"ja"],[/[\uAC00-\uD7AF]/,"ko"],[/[\u4E00-\u9FFF]/,"zh"],[/[\u0590-\u05FF]/,"he"],[/[\u0370-\u03FF]/,"el"],[/[\u1200-\u137F]/,"am"]];
+  for(const [re,c] of rules)if(re.test(t))return c;
+  if(/[\u0900-\u097F]/.test(t))return ["hi","mr","ne"].includes(sel)?sel:"hi";
+  if(/[\u0600-\u06FF]/.test(t))return ["ar","ur","fa","ps"].includes(sel)?sel:"ar";
+  if(/[\u0400-\u04FF]/.test(t))return ["ru","uk","bg","sr"].includes(sel)?sel:"ru";
+  return sel; /* Latin script: trust the selector (default English) */
+}
+initLangs();
 
 /* ---------- chat ---------- */
 function addMsg(text,who){
   const d=document.createElement("div");d.className="msg "+who;d.textContent=text;
   $("chatBox").appendChild(d);d.scrollIntoView({behavior:"smooth",block:"end"});return d;
 }
-addMsg("আসসালামু আলাইকুম রাহাত! আমি তোমার AI সহকারী। ছবি, ভিডিও, মিউজিক, লেখা — যা চাও বলো।","ai");
+addMsg("Hello Rahat! I am Exist, your AI assistant. Ask me anything in any language — or make an image, video, music or writing.","ai");
+function addMsgImage(src,caption){
+  const d=document.createElement("div");d.className="msg me";
+  const img=document.createElement("img");img.src=src;img.alt="Camera capture";
+  img.style.cssText="width:100%;border-radius:12px;display:block;margin-bottom:6px";
+  d.appendChild(img);if(caption)d.appendChild(document.createTextNode(caption));
+  $("chatBox").appendChild(d);d.scrollIntoView({behavior:"smooth",block:"end"});return d;
+}
+async function askAI(q){
+  const code=detectLang(q);
+  try{
+    const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),12000);
+    const r=await fetch("https://text.pollinations.ai/"+encodeURIComponent("You are Exist, a helpful assistant. The user is writing in "+langName(code)+". Reply ONLY in "+langName(code)+", briefly and warmly. User: "+q),{signal:ctl.signal});
+    clearTimeout(to);
+    if(r.ok){const t=(await r.text()).trim();if(t&&t.length>2)return t;}
+  }catch(e){}
+  return null;
+}
 function askChip(t){$("chatIn").value=t;sendChat();}
 function localReply(q){
   const s=q.toLowerCase();
@@ -257,21 +339,15 @@ function localReply(q){
   if(/সালাম|hello|hi|হাই/.test(s))return "ওয়ালাইকুম আসসালাম! কেমন আছো রাহাত? আজ কী বানাতে চাও — ছবি, ভিডিও, নাকি লেখা?";
   if(/ধন্যবাদ|thank/.test(s))return "তোমাকেও ধন্যবাদ রাহাত! আর কিছু লাগলে বলো। 😊";
   if(/দাম|price|টাকা|money/.test(s))return "এই অ্যাপের লোকাল ফিচার সম্পূর্ণ ফ্রি ও আনলিমিটেড। ছবি ও অনলাইন চ্যাট ফ্রি সার্ভিসে চলে।";
-  return "বুঝেছি: “"+q+"”\n\nআমি এখন লোকাল মোডে আছি। তুমি চাইলে আমি ক্যাপশন, গল্প, কবিতা, ব্যবসার আইডিয়া, মোটিভেশন দিতে পারি। ছবি/ভিডিও/মিউজিকের জন্য নিচের ট্যাবগুলো ব্যবহার করো। অনলাইন AI চালু থাকলে আরও বিস্তারিত উত্তর পাবে।";
+  return "বুঝেছি: “"+q+"”\n\nআমি এখন লোকাল মোডে আছি। তুমি চাইলে আমি Captions, stories, poems, ব্যবসার আইডিয়া, মোটিভেশন দিতে পারি। ছবি/ভিডিও/মিউজিকের জন্য নিচের ট্যাবগুলো ব্যবহার করো। অনলাইন AI চালু থাকলে আরও বিস্তারিত উত্তর পাবে।";
 }
 async function sendChat(){
   const q=$("chatIn").value.trim();if(!q)return;
   $("chatIn").value="";addMsg(q,"me");hist("Chat",q);
-  const wait=addMsg("ভাবছি…","ai");$("chatStatus").textContent="";
-  let ans=null;
-  try{
-    const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),12000);
-    const r=await fetch("https://text.pollinations.ai/"+encodeURIComponent("You are Exist, a helpful assistant. Reply in the same language as the user (Bangla or English), briefly and warmly. User: "+q),{signal:ctl.signal});
-    clearTimeout(to);
-    if(r.ok){const t=(await r.text()).trim();if(t&&t.length>2)ans=t;}
-  }catch(e){}
+  const wait=addMsg("Thinking…","ai");$("chatStatus").textContent="";
+  const ans=await askAI(q);
   wait.textContent=ans||localReply(q);
-  if(!ans)$("chatStatus").textContent="লোকাল উত্তর (অনলাইন AI এখন পাওয়া যাচ্ছে না)";
+  if(!ans)$("chatStatus").textContent="Local reply (online AI unavailable right now)";
   wait.scrollIntoView({behavior:"smooth",block:"end"});
 }
 
@@ -290,24 +366,78 @@ function genImage(){
 }
 
 /* ---------- voice ---------- */
-function micTo(id){
+function micTo(id,cb){
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   const st=$("voiceStatus");
-  if(!SR){if(st)st.textContent="এই ব্রাউজারে ভয়েস ইনপুট নেই — Chrome/Android-এ চেষ্টা করো।";alert("এই ব্রাউজারে ভয়েস ইনপুট সাপোর্ট করে না। Chrome ব্যবহার করো।");return;}
-  const rec=new SR();rec.lang="bn-BD";rec.interimResults=false;
-  if(st)st.textContent="শুনছি… বলো 🎙️";
-  rec.onresult=e=>{const t=e.results[0][0].transcript;$(id).value=t;if(st)st.textContent="শুনেছি: "+t;hist("Voice",t);};
-  rec.onerror=()=>{if(st)st.textContent="শোনা যায়নি — আবার চেষ্টা করো।";};
+  if(!SR){if(st)st.textContent="Voice input is not supported in this browser — try Chrome/Android.";alert("Voice input is not supported in this browser. Please use Chrome.");if(cb)cb(null);return;}
+  const rec=new SR();rec.lang=langBCP(selectedLang());rec.interimResults=false;
+  if(st)st.textContent="Listening in "+langName(selectedLang())+"… speak now 🎙️";
+  rec.onresult=e=>{const t=e.results[0][0].transcript;if(id&&$(id))$(id).value=t;
+    if(st)st.textContent="Heard: "+t;hist("Voice",t);if(cb)cb(t);};
+  rec.onerror=()=>{if(st)st.textContent="Could not hear — try again.";if(cb)cb(null);};
   rec.start();
 }
+const VOICE_PRESETS={normal:{pitch:1,rate:0.98},cute:{pitch:1.7,rate:1.05},deep:{pitch:0.55,rate:0.9},robot:{pitch:0.85,rate:0.82},soft:{pitch:1.12,rate:0.85},energetic:{pitch:1.3,rate:1.22}};
 function speak(text){
   if(!text||!text.trim())return;
   try{
     speechSynthesis.cancel();
     const u=new SpeechSynthesisUtterance(text);
-    u.lang=/[\u0980-\u09FF]/.test(text)?"bn-BD":"en-US";u.rate=0.95;
+    const code=detectLang(text);
+    u.lang=langBCP(code);
+    const chosen=$("voiceSel")?$("voiceSel").value:"";
+    const voices=speechSynthesis.getVoices();
+    u.voice=voices.find(v=>v.name===chosen)||voices.find(v=>(v.lang||"").toLowerCase().startsWith(code))||null;
+    const pr=VOICE_PRESETS[($("voicePreset")||{}).value]||VOICE_PRESETS.normal;
+    u.pitch=pr.pitch;u.rate=pr.rate;
     speechSynthesis.speak(u);
-  }catch(e){alert("এই ব্রাউজারে ভয়েস আউটপুট নেই।");}
+  }catch(e){alert("Voice output is not available in this browser.");}
+}
+
+
+/* ---------- live video talk ---------- */
+let liveStream=null;
+async function startLive(){
+  const st=$("liveStatus");
+  try{
+    liveStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"},audio:false});
+    const v=$("liveVideo");v.srcObject=liveStream;v.style.display="block";
+    st.textContent="Camera on 📹 Show something, then capture & speak.";
+  }catch(e){st.textContent="Camera permission denied or unavailable. Allow camera access and try again.";}
+}
+function stopLive(){
+  if(liveStream){liveStream.getTracks().forEach(t=>t.stop());liveStream=null;}
+  $("liveVideo").style.display="none";$("liveStatus").textContent="Camera stopped.";
+}
+function captureFrame(){
+  const v=$("liveVideo"),cv=$("liveCanvas");
+  if(!liveStream||!v.videoWidth)return null;
+  cv.width=v.videoWidth;cv.height=v.videoHeight;
+  cv.getContext("2d").drawImage(v,0,0);
+  const url=cv.toDataURL("image/jpeg",0.85);
+  const img=$("liveShot");img.src=url;img.style.display="block";
+  return url;
+}
+function liveTalk(){
+  const shot=captureFrame();
+  if(!shot){$("liveStatus").textContent="Start the camera first 📷";return;}
+  $("liveStatus").textContent="Listening in "+langName(selectedLang())+"… speak now 🎙️";
+  micTo(null,t=>{
+    if(t)liveAsk(t,shot);
+    else $("liveStatus").textContent="Could not hear you — type your question below instead.";
+  });
+}
+async function liveAsk(q,shot){
+  q=String(q||"").trim();if(!q)return;
+  shot=shot||captureFrame();
+  go("chat");
+  if(shot)addMsgImage(shot,q);else addMsg(q,"me");
+  hist("Live Video Talk",q);
+  const wait=addMsg("Thinking…","ai");
+  const ans=await askAI(q);
+  const reply=ans||localReply(q);
+  wait.textContent=reply;
+  speak(reply);
 }
 
 /* ---------- music ---------- */
