@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Rahat AI — আনলিমিটেড AI App</title>
+<meta name="description" content="Rahat AI: chat, image, voice, music, video, photo editor, writing, translator — unlimited local features, no login.">
+<meta name="theme-color" content="#0b0714">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Rahat AI">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%237c3aed'/%3E%3Ctext x='90' y='118' font-size='88' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'%3ER%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%237c3aed'/%3E%3Ctext x='50' y='68' font-size='52' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'%3ER%3C/text%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:#0b0714;--card:#17102a;--card2:#1f1638;--line:#2e2154;--txt:#f5f2ff;--mut:#b8add6;--acc:#8b5cf6;--acc2:#ec4899;--gold:#f5c451;--ok:#34d399}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Bengali",sans-serif;background:radial-gradient(900px 500px at 80% -10%,#3b1470 0,transparent 60%),radial-gradient(700px 400px at -10% 20%,#5b1030 0,transparent 55%),var(--bg);color:var(--txt);padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:20;padding:calc(14px + env(safe-area-inset-top)) 16px 12px;background:rgba(11,7,20,.88);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:12px}
+.mark{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,var(--acc),var(--acc2));display:grid;place-items:center;font-size:24px;font-weight:900;box-shadow:0 8px 24px rgba(139,92,246,.45)}
+h1{margin:0;font-size:22px;letter-spacing:.02em}
+h1 span{background:linear-gradient(90deg,#c4b5fd,#f9a8d4,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--mut);font-size:13px;margin-top:2px}
+.badge{display:inline-block;margin-top:8px;padding:4px 10px;border:1px solid #4c2f8f;border-radius:999px;font-size:12px;color:#d8ccff;background:rgba(139,92,246,.14)}
+main{max-width:860px;margin:auto;padding:16px}
+.view{display:none}.view.on{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(min-width:640px){.grid{grid-template-columns:repeat(4,1fr)}}
+.tile{background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:18px;padding:18px 14px;text-align:left;color:var(--txt);cursor:pointer;font-size:15px;font-weight:700}
+.tile:active{transform:scale(.98)}
+.tile .ic{font-size:30px;display:block;margin-bottom:8px}
+.tile small{display:block;color:var(--mut);font-weight:500;margin-top:4px;font-size:12px;line-height:1.4}
+.card{background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:14px}
+.card h2{margin:0 0 6px;font-size:19px}
+.card p{color:var(--mut);font-size:13px;line-height:1.55;margin:6px 0 12px}
+textarea,input[type=text],select{width:100%;background:#0f0a1f;border:1px solid var(--line);color:var(--txt);border-radius:14px;padding:13px 14px;font-size:16px;font-family:inherit;margin:6px 0}
+textarea{min-height:84px;resize:vertical}
+button.btn{background:linear-gradient(90deg,var(--acc),var(--acc2));color:#fff;border:0;border-radius:14px;padding:13px 18px;font-size:15px;font-weight:800;cursor:pointer;width:100%;margin:6px 0}
+button.btn:active{transform:scale(.99)}
+button.ghost{background:#241846;border:1px solid var(--line);color:var(--txt);border-radius:14px;padding:12px 16px;font-size:14px;font-weight:700;cursor:pointer;width:100%;margin:6px 0}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.out{background:#0f0a1f;border:1px solid var(--line);border-radius:14px;padding:14px;white-space:pre-wrap;line-height:1.65;font-size:15px;min-height:52px}
+.out:empty{display:none}
+img.gen{width:100%;border-radius:16px;border:1px solid var(--line);display:none}
+canvas.media{width:100%;border-radius:16px;border:1px solid var(--line);background:#000}
+video.media{width:100%;border-radius:16px;border:1px solid var(--line);display:none}
+a.dl{display:none;text-align:center;text-decoration:none;background:var(--ok);color:#06281c;font-weight:800;border-radius:14px;padding:13px;margin:8px 0}
+label{font-size:13px;color:var(--mut);display:block;margin-top:10px}
+input[type=range]{width:100%;accent-color:var(--acc)}
+.chat{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.msg{max-width:88%;padding:12px 14px;border-radius:18px;line-height:1.6;font-size:15px;white-space:pre-wrap}
+.msg.me{align-self:flex-end;background:linear-gradient(90deg,var(--acc),var(--acc2));border-bottom-right-radius:6px}
+.msg.ai{align-self:flex-start;background:#1d1438;border:1px solid var(--line);border-bottom-left-radius:6px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.chip{background:#241846;border:1px solid var(--line);color:#e6defc;border-radius:999px;padding:8px 13px;font-size:13px;cursor:pointer}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;background:rgba(13,8,26,.95);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:8px 4px calc(8px + env(safe-area-inset-bottom))}
+nav button{flex:1;background:none;border:0;color:var(--mut);font-size:11px;font-weight:700;cursor:pointer;padding:6px 2px;font-family:inherit}
+nav button .ic{display:block;font-size:21px;margin-bottom:2px}
+nav button.on{color:#fff}
+.hist{font-size:13px;color:var(--mut);line-height:1.7}
+.hist b{color:var(--txt)}
+.note{font-size:12px;color:#9d8fc9;line-height:1.6}
+.status{font-size:13px;color:var(--gold);min-height:18px}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><div class="mark">R</div>
+    <div><h1>Rahat <span>AI</span></h1><div class="sub">ছবি • ভিডিও • ভয়েস • মিউজিক • চ্যাট — সব এক অ্যাপে</div></div>
+  </div>
+  <span class="badge">♾️ Unlimited local features • No login • Free</span>
+</header>
+
+<main>
+<!-- HOME -->
+<section class="view on" id="v-home">
+  <div class="card"><h2>আসসালামু আলাইকুম, রাহাত 👋</h2>
+  <p>নিচের যেকোনো টুল বেছে নাও। লোকাল ফিচারগুলো (মিউজিক, ভিডিও, ফটো এডিট, ভয়েস, লেখা) ব্রাউজারেই চলে — আনলিমিটেড, কোনো খরচ নেই। ছবি ও অনলাইন AI চ্যাট ফ্রি সার্ভিসের ওপর নির্ভর করে, সার্ভিস ব্যস্ত থাকলে লোকাল উত্তর আসবে।</p></div>
+  <div class="grid">
+    <button class="tile" onclick="go('chat')"><span class="ic">💬</span>AI Chat<small>যেকোনো প্রশ্ন, বাংলা/English</small></button>
+    <button class="tile" onclick="go('image')"><span class="ic">🎨</span>Image AI<small>লেখা থেকে ছবি বানাও</small></button>
+    <button class="tile" onclick="go('voice')"><span class="ic">🎙️</span>Voice<small>বলো, শুনো — বাংলা/English</small></button>
+    <button class="tile" onclick="go('music')"><span class="ic">🎵</span>Music<small>মুড অনুযায়ী গান বানাও</small></button>
+    <button class="tile" onclick="go('video')"><span class="ic">🎬</span>Video<small>লেখা থেকে অ্যানিমেটেড ভিডিও</small></button>
+    <button class="tile" onclick="go('photo')"><span class="ic">🖼️</span>Photo Edit<small>ফিল্টার, উজ্জ্বলতা, ডাউনলোড</small></button>
+    <button class="tile" onclick="go('write')"><span class="ic">✍️</span>Writing<small>ক্যাপশন, গল্প, কবিতা</small></button>
+    <button class="tile" onclick="go('translate')"><span class="ic">🌐</span>Translator<small>বাংলা ⇄ English</small></button>
+  </div>
+  <div class="card" style="margin-top:14px"><h2>🕘 History</h2><div class="hist" id="histBox">এখনো কিছু নেই।</div>
+  <button class="ghost" onclick="clearHist()">History মুছুন</button></div>
+</section>
+
+<!-- CHAT -->
+<section class="view" id="v-chat">
+  <div class="card"><h2>💬 AI Chat</h2>
+  <p>বাংলা বা English-এ প্রশ্ন করো। অনলাইন থাকলে ফ্রি AI সার্ভিস উত্তর দেবে, না হলে লোকাল স্মার্ট উত্তর আসবে।</p>
+  <div class="chat" id="chatBox"></div>
+  <div class="chips">
+    <button class="chip" onclick="askChip('তুমি কে?')">তুমি কে?</button>
+    <button class="chip" onclick="askChip('আমাকে একটা মোটিভেশনাল কথা বলো')">মোটিভেশন</button>
+    <button class="chip" onclick="askChip('ব্যবসার আইডিয়া দাও')">ব্যবসার আইডিয়া</button>
+    <button class="chip" onclick="askChip('Write a short poem about success')">Poem</button>
+  </div>
+  <textarea id="chatIn" placeholder="এখানে লেখো… / Type here…"></textarea>
+  <div class="row"><button class="btn" onclick="sendChat()">পাঠাও ➤</button>
+  <button class="ghost" onclick="micTo('chatIn')">🎙️ বলো</button></div>
+  <div class="status" id="chatStatus"></div></div>
+</section>
+
+<!-- IMAGE -->
+<section class="view" id="v-image">
+  <div class="card"><h2>🎨 Image AI — লেখা থেকে ছবি</h2>
+  <p>English-এ বর্ণনা লিখলে সবচেয়ে ভালো ছবি আসে। ফ্রি সার্ভিস (Pollinations) — ব্যস্ত থাকলে একটু পরে আবার চেষ্টা করো।</p>
+  <textarea id="imgPrompt" placeholder="e.g. a futuristic city in Bangladesh at sunset, ultra detailed">a beautiful Bangladeshi village at golden sunset, river, green fields, ultra detailed</textarea>
+  <select id="imgStyle"><option value="">Style: Normal</option><option value=", photorealistic, 8k">Photorealistic</option><option value=", anime style, vibrant">Anime</option><option value=", digital painting, cinematic">Digital Painting</option><option value=", 3d render, pixar style">3D Render</option></select>
+  <button class="btn" onclick="genImage()">ছবি বানাও ✨</button>
+  <div class="status" id="imgStatus"></div>
+  <img class="gen" id="imgOut" alt="AI generated image">
+  <a class="dl" id="imgDl" download="rahat-ai-image.jpg">⬇️ ছবি ডাউনলোড</a></div>
+</section>
+
+<!-- VOICE -->
+<section class="view" id="v-voice">
+  <div class="card"><h2>🎙️ Voice — বলো ও শুনো</h2>
+  <p>মাইক বাটনে চাপ দিয়ে কথা বলো, লেখা হয়ে যাবে (Chrome/Android-এ ভালো চলে)। নিচে লিখে শুনতেও পারবে।</p>
+  <textarea id="voiceText" placeholder="এখানে লেখো বা বলো…">আসসালামু আলাইকুম, আমি রাহাত AI। তোমাকে সাহায্য করতে এসেছি।</textarea>
+  <div class="row"><button class="btn" onclick="micTo('voiceText')">🎙️ বলো (Speech to Text)</button>
+  <button class="ghost" onclick="speak(document.getElementById('voiceText').value)">🔊 শুনো (Text to Speech)</button></div>
+  <div class="status" id="voiceStatus"></div></div>
+</section>
+
+<!-- MUSIC -->
+<section class="view" id="v-music">
+  <div class="card"><h2>🎵 Music Generator</h2>
+  <p>মুড বেছে নাও, AI সুর বানিয়ে বাজাবে। রেকর্ড করে ডাউনলোডও করা যাবে — সম্পূর্ণ লোকাল, আনলিমিটেড।</p>
+  <select id="mood"><option value="happy">😊 Happy / আনন্দ</option><option value="calm">🌙 Calm / শান্ত</option><option value="sad">💧 Sad / দুঃখ</option><option value="epic">🔥 Epic / শক্তিশালী</option><option value="romantic">❤️ Romantic / রোমান্টিক</option></select>
+  <div class="row"><button class="btn" onclick="playMusic(false)">▶️ বাজাও</button>
+  <button class="ghost" onclick="playMusic(true)">⏺️ রেকর্ড করে বাজাও</button></div>
+  <button class="ghost" onclick="stopMusic()">⏹️ থামাও</button>
+  <div class="status" id="musicStatus"></div>
+  <a class="dl" id="musicDl" download="rahat-ai-music.webm">⬇️ মিউজিক ডাউনলোড</a></div>
+</section>
+
+<!-- VIDEO -->
+<section class="view" id="v-video">
+  <div class="card"><h2>🎬 Video Maker</h2>
+  <p>লেখা দাও, অ্যানিমেটেড ভিডিও তৈরি হবে। শেষে ডাউনলোড করে Facebook/TikTok/YouTube-এ দিতে পারবে।</p>
+  <input type="text" id="vidTitle" value="উৎসব" placeholder="বড় শিরোনাম">
+  <input type="text" id="vidSub" value="বিয়ে • গায়ে হলুদ • রিসেপশন" placeholder="ছোট লেখা">
+  <select id="vidTheme"><option value="purple">💜 Purple Gold</option><option value="green">💚 Green</option><option value="sunset">🌅 Sunset</option><option value="ocean">🌊 Ocean</option></select>
+  <button class="btn" onclick="makeVideo()">🎬 ভিডিও বানাও (৫ সেকেন্ড)</button>
+  <div class="status" id="vidStatus"></div>
+  <canvas class="media" id="vidCanvas" width="720" height="720"></canvas>
+  <video class="media" id="vidOut" controls playsinline></video>
+  <a class="dl" id="vidDl" download="rahat-ai-video.webm">⬇️ ভিডিও ডাউনলোড</a></div>
+</section>
+
+<!-- PHOTO -->
+<section class="view" id="v-photo">
+  <div class="card"><h2>🖼️ Photo Editor</h2>
+  <p>ছবি বেছে নাও, ফিল্টার বদলাও, ডাউনলোড করো — সব লোকাল।</p>
+  <input type="file" id="photoIn" accept="image/*" style="color:var(--mut)">
+  <canvas class="media" id="photoCanvas" width="720" height="720"></canvas>
+  <label>উজ্জ্বলতা (Brightness) <span id="bVal">100</span>%</label>
+  <input type="range" id="fBright" min="40" max="180" value="100" oninput="applyPhoto()">
+  <label>কনট্রাস্ট (Contrast) <span id="cVal">100</span>%</label>
+  <input type="range" id="fContrast" min="40" max="180" value="100" oninput="applyPhoto()">
+  <label>রঙ (Saturation) <span id="sVal">100</span>%</label>
+  <input type="range" id="fSat" min="0" max="220" value="100" oninput="applyPhoto()">
+  <div class="chips">
+    <button class="chip" onclick="preset('normal')">Normal</button>
+    <button class="chip" onclick="preset('vivid')">Vivid</button>
+    <button class="chip" onclick="preset('warm')">Warm</button>
+    <button class="chip" onclick="preset('bw')">Black &amp; White</button>
+    <button class="chip" onclick="preset('soft')">Soft</button>
+  </div>
+  <a class="dl" id="photoDl" download="rahat-ai-photo.jpg">⬇️ ছবি ডাউনলোড</a></div>
+</section>
+
+<!-- WRITE -->
+<section class="view" id="v-write">
+  <div class="card"><h2>✍️ Writing Tools</h2>
+  <p>বিষয় লেখো, ক্যাপশন/গল্প/কবিতা/পোস্ট তৈরি হবে — লোকাল টেমপ্লেট, আনলিমিটেড।</p>
+  <input type="text" id="writeTopic" placeholder="বিষয়: যেমন — সফলতা, মা, বাংলাদেশ, ব্যবসা" value="সফলতা">
+  <select id="writeType"><option value="caption">📱 Facebook Caption</option><option value="story">📖 ছোট গল্প</option><option value="poem">🌸 কবিতা</option><option value="post">📣 ব্যবসার পোস্ট</option><option value="quote">💎 উক্তি (Quotes)</option></select>
+  <button class="btn" onclick="genWrite()">লেখা বানাও ✨</button>
+  <div class="out" id="writeOut"></div>
+  <div class="row"><button class="ghost" onclick="copyOut('writeOut')">📋 কপি করো</button>
+  <button class="ghost" onclick="speak(document.getElementById('writeOut').textContent)">🔊 শুনো</button></div></div>
+</section>
+
+<!-- TRANSLATE -->
+<section class="view" id="v-translate">
+  <div class="card"><h2>🌐 Translator — বাংলা ⇄ English</h2>
+  <p>সাধারণ শব্দ ও বাক্যের লোকাল অভিধান। অনলাইন থাকলে ফ্রি AI দিয়েও অনুবাদ চেষ্টা করবে।</p>
+  <textarea id="trIn" placeholder="লেখো… e.g. ধন্যবাদ / thank you / আমি ভালো আছি">ধন্যবাদ</textarea>
+  <button class="btn" onclick="translateText()">অনুবাদ করো</button>
+  <div class="out" id="trOut"></div>
+  <button class="ghost" onclick="speak(document.getElementById('trOut').textContent)">🔊 শুনো</button></div>
+  <p class="note">নোট: লোকাল ফিচার (মিউজিক, ভিডিও, ফটো, ভয়েস, লেখা, অভিধান) সম্পূর্ণ ফ্রি ও আনলিমিটেড। ছবি ও অনলাইন চ্যাট ফ্রি তৃতীয়-পক্ষ সার্ভিসের প্রাপ্যতার ওপর নির্ভর করে — সার্ভিস বন্ধ থাকলে লোকাল বিকল্প চলবে।</p>
+</section>
+</main>
+
+<nav id="nav">
+  <button data-v="home" class="on" onclick="go('home')"><span class="ic">🏠</span>Home</button>
+  <button data-v="chat" onclick="go('chat')"><span class="ic">💬</span>Chat</button>
+  <button data-v="image" onclick="go('image')"><span class="ic">🎨</span>Image</button>
+  <button data-v="music" onclick="go('music')"><span class="ic">🎵</span>Music</button>
+  <button data-v="video" onclick="go('video')"><span class="ic">🎬</span>Video</button>
+  <button data-v="write" onclick="go('write')"><span class="ic">✍️</span>Write</button>
+</nav>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+function go(v){
+  document.querySelectorAll(".view").forEach(s=>s.classList.remove("on"));
+  $("v-"+v).classList.add("on");
+  document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
+  window.scrollTo({top:0,behavior:"smooth"});
+  if(v==="home")renderHist();
+}
+/* ---------- history ---------- */
+function hist(type,text){
+  try{
+    const h=JSON.parse(localStorage.getItem("rahat_ai_hist")||"[]");
+    h.unshift({type:type,text:String(text).slice(0,90),t:new Date().toLocaleString()});
+    localStorage.setItem("rahat_ai_hist",JSON.stringify(h.slice(0,40)));
+  }catch(e){}
+}
+function renderHist(){
+  let h=[];try{h=JSON.parse(localStorage.getItem("rahat_ai_hist")||"[]");}catch(e){}
+  $("histBox").innerHTML=h.length?h.map(x=>"<div><b>"+esc(x.type)+"</b> — "+esc(x.text)+" <span style='opacity:.6'>("+esc(x.t)+")</span></div>").join(""):"এখনো কিছু নেই।";
+}
+function clearHist(){localStorage.removeItem("rahat_ai_hist");renderHist();}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+renderHist();
+
+/* ---------- chat ---------- */
+function addMsg(text,who){
+  const d=document.createElement("div");d.className="msg "+who;d.textContent=text;
+  $("chatBox").appendChild(d);d.scrollIntoView({behavior:"smooth",block:"end"});return d;
+}
+addMsg("আসসালামু আলাইকুম রাহাত! আমি তোমার AI সহকারী। ছবি, ভিডিও, মিউজিক, লেখা — যা চাও বলো।","ai");
+function askChip(t){$("chatIn").value=t;sendChat();}
+function localReply(q){
+  const s=q.toLowerCase();
+  if(/তুমি কে|who are you|তোমার নাম/.test(s))return "আমি Rahat AI — রাহাত ফয়সাল মির্জার নিজের AI অ্যাপ। চ্যাট, ছবি, ভিডিও, মিউজিক, ভয়েস, লেখা সব এক জায়গায়, আনলিমিটেড লোকাল ফিচারসহ।";
+  if(/মোটিভেশন|motivat|হতাশ|কষ্ট/.test(s))return "মনে রেখো রাহাত — আজকের কষ্টই আগামীকালের শক্তি। ছোট ছোট পদক্ষেপই বড় সফলতা আনে। থেমো না, এগিয়ে যাও। 💪";
+  if(/ব্যবসা|business|আইডিয়া|idea/.test(s))return "ব্যবসার আইডিয়া:\n1) বাসায় বাসায় গ্রোসারি ডেলিভারি (Apon Super Shop)\n2) অনলাইন গ্যাজেট শপ (টঙ দোকান)\n3) ইভেন্ট সার্ভিস (উৎসব)\n4) ছোট ব্যবসার জন্য AI সার্ভিস\nযেকোনো একটা নিয়ে বিস্তারিত চাইলে বলো।";
+  if(/poem|কবিতা/.test(s))return "স্বপ্ন দেখি আকাশ ছোঁয়ার,\nপথ যতই হোক কঠিন।\nহাল ছাড়ি না কোনোদিন,\nজয় আসবেই একদিন। 🌟";
+  if(/ছবি|image|photo/.test(s))return "ছবি বানাতে নিচের 🎨 Image ট্যাবে যাও, English-এ বর্ণনা লিখে 'ছবি বানাও' চাপ দাও।";
+  if(/ভিডিও|video/.test(s))return "ভিডিও বানাতে 🎬 Video ট্যাবে যাও, শিরোনাম লিখে বাটন চাপ দিলেই অ্যানিমেটেড ভিডিও তৈরি হবে।";
+  if(/গান|মিউজিক|music|song/.test(s))return "মিউজিক বানাতে 🎵 Music ট্যাবে মুড বেছে নিয়ে 'বাজাও' চাপ দাও। রেকর্ড করে ডাউনলোডও করা যাবে।";
+  if(/সালাম|hello|hi|হাই/.test(s))return "ওয়ালাইকুম আসসালাম! কেমন আছো রাহাত? আজ কী বানাতে চাও — ছবি, ভিডিও, নাকি লেখা?";
+  if(/ধন্যবাদ|thank/.test(s))return "তোমাকেও ধন্যবাদ রাহাত! আর কিছু লাগলে বলো। 😊";
+  if(/দাম|price|টাকা|money/.test(s))return "এই অ্যাপের লোকাল ফিচার সম্পূর্ণ ফ্রি ও আনলিমিটেড। ছবি ও অনলাইন চ্যাট ফ্রি সার্ভিসে চলে।";
+  return "বুঝেছি: “"+q+"”\n\nআমি এখন লোকাল মোডে আছি। তুমি চাইলে আমি ক্যাপশন, গল্প, কবিতা, ব্যবসার আইডিয়া, মোটিভেশন দিতে পারি। ছবি/ভিডিও/মিউজিকের জন্য নিচের ট্যাবগুলো ব্যবহার করো। অনলাইন AI চালু থাকলে আরও বিস্তারিত উত্তর পাবে।";
+}
+async function sendChat(){
+  const q=$("chatIn").value.trim();if(!q)return;
+  $("chatIn").value="";addMsg(q,"me");hist("Chat",q);
+  const wait=addMsg("ভাবছি…","ai");$("chatStatus").textContent="";
+  let ans=null;
+  try{
+    const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),12000);
+    const r=await fetch("https://text.pollinations.ai/"+encodeURIComponent("You are Rahat AI, a helpful assistant. Reply in the same language as the user (Bangla or English), briefly and warmly. User: "+q),{signal:ctl.signal});
+    clearTimeout(to);
+    if(r.ok){const t=(await r.text()).trim();if(t&&t.length>2)ans=t;}
+  }catch(e){}
+  wait.textContent=ans||localReply(q);
+  if(!ans)$("chatStatus").textContent="লোকাল উত্তর (অনলাইন AI এখন পাওয়া যাচ্ছে না)";
+  wait.scrollIntoView({behavior:"smooth",block:"end"});
+}
+
+/* ---------- image ---------- */
+function genImage(){
+  const p=$("imgPrompt").value.trim();if(!p)return;
+  const full=p+$("imgStyle").value;
+  const seed=Math.floor(Math.random()*999999);
+  const url="https://image.pollinations.ai/prompt/"+encodeURIComponent(full)+"?width=1024&height=1024&seed="+seed+"&nologo=true";
+  $("imgStatus").textContent="ছবি তৈরি হচ্ছে… একটু অপেক্ষা করো 🎨";
+  const img=$("imgOut");img.style.display="none";$("imgDl").style.display="none";
+  img.onload=()=>{img.style.display="block";$("imgStatus").textContent="হয়ে গেছে! ✅";
+    const dl=$("imgDl");dl.href=url;dl.style.display="block";hist("Image",p);};
+  img.onerror=()=>{$("imgStatus").textContent="সার্ভিস ব্যস্ত — আবার চেষ্টা করো।";};
+  img.src=url;
+}
+
+/* ---------- voice ---------- */
+function micTo(id){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  const st=$("voiceStatus");
+  if(!SR){if(st)st.textContent="এই ব্রাউজারে ভয়েস ইনপুট নেই — Chrome/Android-এ চেষ্টা করো।";alert("এই ব্রাউজারে ভয়েস ইনপুট সাপোর্ট করে না। Chrome ব্যবহার করো।");return;}
+  const rec=new SR();rec.lang="bn-BD";rec.interimResults=false;
+  if(st)st.textContent="শুনছি… বলো 🎙️";
+  rec.onresult=e=>{const t=e.results[0][0].transcript;$(id).value=t;if(st)st.textContent="শুনেছি: "+t;hist("Voice",t);};
+  rec.onerror=()=>{if(st)st.textContent="শোনা যায়নি — আবার চেষ্টা করো।";};
+  rec.start();
+}
+function speak(text){
+  if(!text||!text.trim())return;
+  try{
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text);
+    u.lang=/[\u0980-\u09FF]/.test(text)?"bn-BD":"en-US";u.rate=0.95;
+    speechSynthesis.speak(u);
+  }catch(e){alert("এই ব্রাউজারে ভয়েস আউটপুট নেই।");}
+}
+
+/* ---------- music ---------- */
+let audioCtx=null,musicNodes=[],musicTimer=null,recorder=null,recChunks=[];
+const MOODS={
+  happy:{scale:[261.63,293.66,329.63,392,440,523.25,587.33],tempo:320,type:"triangle"},
+  calm:{scale:[220,261.63,329.63,392,440],tempo:620,type:"sine"},
+  sad:{scale:[220,246.94,261.63,329.63,349.23],tempo:560,type:"sine"},
+  epic:{scale:[130.81,196,261.63,329.63,392,523.25],tempo:260,type:"sawtooth"},
+  romantic:{scale:[293.66,329.63,369.99,440,493.88,587.33],tempo:480,type:"triangle"}
+};
+function playMusic(record){
+  stopMusic();
+  const mood=MOODS[$("mood").value]||MOODS.happy;
+  audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+  if(audioCtx.state==="suspended")audioCtx.resume();
+  const master=audioCtx.createGain();master.gain.value=0.22;master.connect(audioCtx.destination);
+  musicNodes.push(master);
+  let dest=null;
+  if(record&&window.MediaRecorder){
+    dest=audioCtx.createMediaStreamDestination();master.connect(dest);
+    recChunks=[];recorder=new MediaRecorder(dest.stream);
+    recorder.ondataavailable=e=>{if(e.data.size)recChunks.push(e.data);};
+    recorder.onstop=()=>{
+      const blob=new Blob(recChunks,{type:recorder.mimeType||"audio/webm"});
+      const dl=$("musicDl");dl.href=URL.createObjectURL(blob);dl.style.display="block";
+      $("musicStatus").textContent="রেকর্ডিং তৈরি! ডাউনলোড করো ⬇️";
+    };
+    recorder.start();
+  }
+  let step=0;const total=32;
+  $("musicStatus").textContent="বাজছে… 🎵 ("+$("mood").value+")";
+  hist("Music",$("mood").value);
+  const tick=()=>{
+    if(step>=total){stopMusic();if(recorder&&recorder.state==="recording")recorder.stop();
+      if(!record)$("musicStatus").textContent="শেষ ✅ আবার বাজাতে পারো।";return;}
+    const scale=mood.scale;
+    const idx=Math.abs(Math.round(Math.sin(step*0.7)*3+ (step%5) -2))%scale.length;
+    const freq=scale[idx]*(step%8===7?2:1);
+    const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+    o.type=mood.type;o.frequency.value=freq;
+    const t=audioCtx.currentTime;
+    g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.9,t+0.03);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+mood.tempo/1000*0.95);
+    o.connect(g);g.connect(master);o.start(t);o.stop(t+mood.tempo/1000);
+    if(step%4===0){const b=audioCtx.createOscillator(),bg=audioCtx.createGain();
+      b.type="sine";b.frequency.value=scale[0]/2;
+      bg.gain.setValueAtTime(0.5,t);bg.gain.exponentialRampToValueAtTime(0.0001,t+mood.tempo/1000*3.5);
+      b.connect(bg);bg.connect(master);b.start(t);b.stop(t+mood.tempo/1000*3.6);}
+    step++;musicTimer=setTimeout(tick,mood.tempo);
+  };
+  tick();
+}
+function stopMusic(){
+  if(musicTimer){clearTimeout(musicTimer);musicTimer=null;}
+  if(recorder&&recorder.state==="recording")recorder.stop();
+}
+
+/* ---------- video ---------- */
+function makeVideo(){
+  const cv=$("vidCanvas"),ctx=cv.getContext("2d");
+  const title=$("vidTitle").value||"Rahat AI",sub=$("vidSub").value||"";
+  const themes={purple:["#2a0a5e","#ec4899","#f5c451"],green:["#052e1b","#10b981","#f5c451"],
+    sunset:["#3b0a2a","#f97316","#fde68a"],ocean:["#041e3a","#0ea5e9","#a5f3fc"]};
+  const th=themes[$("vidTheme").value]||themes.purple;
+  $("vidOut").style.display="none";$("vidDl").style.display="none";
+  let stream=null,rec=null,chunks=[];
+  try{
+    stream=cv.captureStream(30);
+    if(window.MediaRecorder){rec=new MediaRecorder(stream,{mimeType:"video/webm"});
+      rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
+      rec.onstop=()=>{
+        const blob=new Blob(chunks,{type:"video/webm"});
+        const url=URL.createObjectURL(blob);
+        const v=$("vidOut");v.src=url;v.style.display="block";
+        const dl=$("vidDl");dl.href=url;dl.style.display="block";
+        $("vidStatus").textContent="ভিডিও তৈরি! ✅ ডাউনলোড করো।";hist("Video",title);
+      };
+      rec.start();
+    }
+  }catch(e){}
+  $("vidStatus").textContent="ভিডিও তৈরি হচ্ছে… 🎬";
+  const start=performance.now(),dur=5000;
+  const parts=Array.from({length:70},()=>({x:Math.random()*720,y:Math.random()*720,r:1+Math.random()*3,s:0.3+Math.random()}));
+  function frame(now){
+    const t=Math.min(1,(now-start)/dur);
+    const g=ctx.createLinearGradient(0,0,720,720);
+    g.addColorStop(0,th[0]);g.addColorStop(1,"#0b0714");
+    ctx.fillStyle=g;ctx.fillRect(0,0,720,720);
+    const rg=ctx.createRadialGradient(360,300,20,360,300,340+Math.sin(now/400)*30);
+    rg.addColorStop(0,th[1]+"55");rg.addColorStop(1,"transparent");
+    ctx.fillStyle=rg;ctx.fillRect(0,0,720,720);
+    ctx.fillStyle=th[2];
+    parts.forEach(p=>{p.y-=p.s;if(p.y<0)p.y=720;ctx.globalAlpha=0.7;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill();});
+    ctx.globalAlpha=1;textAlignCenter(ctx);
+    const scale=0.7+0.3*Math.min(1,t*3);
+    ctx.save();ctx.translate(360,330);ctx.scale(scale,scale);
+    ctx.fillStyle="#ffffff";ctx.font="900 84px system-ui,sans-serif";
+    ctx.shadowColor=th[1];ctx.shadowBlur=34;ctx.fillText(title,0,0);ctx.restore();
+    ctx.shadowBlur=0;ctx.fillStyle=th[2];ctx.font="600 34px system-ui,sans-serif";
+    ctx.globalAlpha=Math.min(1,Math.max(0,(t-0.25)*3));ctx.fillText(sub,360,420);ctx.globalAlpha=1;
+    ctx.fillStyle="rgba(255,255,255,.75)";ctx.font="500 24px system-ui,sans-serif";
+    ctx.fillText("Made with Rahat AI",360,660);
+    ctx.fillStyle=th[1];ctx.fillRect(0,714,720*t,6);
+    if(t<1)requestAnimationFrame(frame);
+    else if(rec&&rec.state==="recording")rec.stop();
+    else $("vidStatus").textContent="অ্যানিমেশন শেষ (এই ব্রাউজারে রেকর্ডিং সাপোর্ট নেই)।";
+  }
+  requestAnimationFrame(frame);
+}
+function textAlignCenter(ctx){ctx.textAlign="center";ctx.textBaseline="middle";}
+
+/* ---------- photo editor ---------- */
+let photoImg=null,photoHue=0,photoGray=0;
+$("photoIn").addEventListener("change",e=>{
+  const f=e.target.files[0];if(!f)return;
+  const img=new Image();
+  img.onload=()=>{photoImg=img;applyPhoto();hist("Photo",f.name);};
+  img.src=URL.createObjectURL(f);
+});
+function applyPhoto(){
+  const cv=$("photoCanvas"),ctx=cv.getContext("2d");
+  $("bVal").textContent=$("fBright").value;$("cVal").textContent=$("fContrast").value;$("sVal").textContent=$("fSat").value;
+  if(!photoImg){ctx.fillStyle="#17102a";ctx.fillRect(0,0,720,720);
+    ctx.fillStyle="#b8add6";ctx.font="28px system-ui";ctx.textAlign="center";
+    ctx.fillText("ছবি বেছে নাও 📷",360,360);return;}
+  const s=Math.max(720/photoImg.width,720/photoImg.height);
+  const w=photoImg.width*s,h=photoImg.height*s;
+  ctx.filter="brightness("+$("fBright").value+"%) contrast("+$("fContrast").value+"%) saturate("+$("fSat").value+"%) hue-rotate("+photoHue+"deg) grayscale("+photoGray+"%)";
+  ctx.drawImage(photoImg,(720-w)/2,(720-h)/2,w,h);
+  ctx.filter="none";
+  cv.toBlob(b=>{const dl=$("photoDl");dl.href=URL.createObjectURL(b);dl.style.display="block";},"image/jpeg",0.92);
+}
+function preset(p){
+  photoHue=0;photoGray=0;
+  if(p==="normal"){$("fBright").value=100;$("fContrast").value=100;$("fSat").value=100;}
+  if(p==="vivid"){$("fBright").value=108;$("fContrast").value=115;$("fSat").value=160;}
+  if(p==="warm"){$("fBright").value=106;$("fContrast").value=105;$("fSat").value=130;photoHue=-12;}
+  if(p==="bw"){$("fBright").value=102;$("fContrast").value=118;$("fSat").value=100;photoGray=100;}
+  if(p==="soft"){$("fBright").value=112;$("fContrast").value=88;$("fSat").value=85;}
+  applyPhoto();
+}
+applyPhoto();
+
+/* ---------- writing ---------- */
+function pick(a){return a[Math.floor(Math.random()*a.length)];}
+function genWrite(){
+  const topic=$("writeTopic").value.trim()||"সফলতা",type=$("writeType").value;
+  let out="";
+  if(type==="caption")out=pick([
+    topic+" মানে শুধু স্বপ্ন নয়, প্রতিদিনের পরিশ্রম। 💪\nআজ শুরু করো, কাল ফল পাবে।\n#"+topic.replace(/\s+/g,"")+" #RahatAI #Bangladesh",
+    "যত বাধাই আসুক, "+topic+"-এর পথে থামব না। 🌟\nদোয়া করবেন সবাই।\n#Motivation #"+topic.replace(/\s+/g,""),
+    topic+" নিয়ে নতুন যাত্রা শুরু। আলহামদুলিল্লাহ। 🤲\nসাথে থাকুন।"]);
+  if(type==="story")out="এক ছিল এক যুবক, যার স্বপ্ন ছিল "+topic+"।\n\nসবাই বলত, এটা অসম্ভব। কিন্তু সে প্রতিদিন ভোরে উঠত, ছোট ছোট কাজ করত, আর হাল ছাড়ত না। একদিন তার পরিশ্রম ফল দিল — যারা হাসত, তারাই অবাক হয়ে তাকিয়ে রইল।\n\nশিক্ষা: "+topic+" তাদেরই হয়, যারা থামে না।";
+  if(type==="poem")out=topic+" নিয়ে স্বপ্ন আমার,\nআকাশ ছোঁয়ার আশা।\nপথে যত বাধাই আসুক,\nহার মানি না ভাষা।\n\nএকদিন ঠিক জ্বলবে আলো,\nমুছবে সব আঁধার।\n"+topic+" আমার প্রেরণা,\nসাহস আমার হাতিয়ার। 🌸";
+  if(type==="post")out="📣 "+topic+" — এখন আপনার দরজায়!\n\n✅ মানসম্মত সেবা\n✅ সাশ্রয়ী দাম\n✅ দ্রুত ডেলিভারি\n\nঅর্ডার করতে এখনই মেসেজ করুন। সীমিত সময়ের অফার! 🔥";
+  if(type==="quote")out="💎 “"+topic+" তাদেরই, যারা ব্যর্থতাকে ভয় পায় না।”\n\n💎 “আজকের পরিশ্রম, আগামীকালের "+topic+"।”\n\n💎 “স্বপ্ন বড় রাখো, কাজ শুরু করো আজই — "+topic+" আসবেই।”";
+  $("writeOut").textContent=out;hist("Writing",topic);
+}
+function copyOut(id){
+  const t=$(id).textContent;if(!t)return;
+  if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>alert("কপি হয়েছে ✅"));
+}
+
+/* ---------- translator ---------- */
+const DICT={
+"ধন্যবাদ":"Thank you","আসসালামু আলাইকুম":"Peace be upon you (Hello)","আমি ভালো আছি":"I am fine",
+"তুমি কেমন আছো":"How are you?","আমি":"I","তুমি":"You","ভালো":"Good","খারাপ":"Bad","বড়":"Big","ছোট":"Small",
+"বাংলাদেশ":"Bangladesh","ইতালি":"Italy","বাড়ি":"Home/House","দোকান":"Shop","টাকা":"Money/Taka","খাবার":"Food",
+"পানি":"Water","ভালোবাসা":"Love","বন্ধু":"Friend","পরিবার":"Family","কাজ":"Work","সফলতা":"Success",
+"স্বপ্ন":"Dream","আজ":"Today","কাল":"Tomorrow/Yesterday","এখন":"Now","হ্যাঁ":"Yes","না":"No",
+"thank you":"ধন্যবাদ","hello":"হ্যালো / আসসালামু আলাইকুম","how are you":"তুমি কেমন আছো","i am fine":"আমি ভালো আছি",
+"good":"ভালো","bad":"খারাপ","big":"বড়","small":"ছোট","home":"বাড়ি","shop":"দোকান","money":"টাকা",
+"food":"খাবার","water":"পানি","love":"ভালোবাসা","friend":"বন্ধু","family":"পরিবার","work":"কাজ",
+"success":"সফলতা","dream":"স্বপ্ন","today":"আজ","tomorrow":"আগামীকাল","now":"এখন","yes":"হ্যাঁ","no":"না",
+"bangladesh":"বাংলাদেশ","italy":"ইতালি","price":"দাম","order":"অর্ডার","delivery":"ডেলিভারি"
+};
+async function translateText(){
+  const q=$("trIn").value.trim();if(!q)return;
+  const key=q.toLowerCase().replace(/[।.!?]+$/,"");
+  if(DICT[key]){$("trOut").textContent=DICT[key];hist("Translate",q);return;}
+  const words=q.split(/\s+/).map(w=>DICT[w.toLowerCase().replace(/[।,.!?]/g,"")]||w);
+  const local=words.join(" ");
+  $("trOut").textContent="অনুবাদ হচ্ছে…";
+  try{
+    const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),10000);
+    const bn=/[\u0980-\u09FF]/.test(q);
+    const r=await fetch("https://text.pollinations.ai/"+encodeURIComponent("Translate to "+(bn?"English":"Bangla")+". Reply with only the translation: "+q),{signal:ctl.signal});
+    clearTimeout(to);
+    if(r.ok){const t=(await r.text()).trim();if(t){$("trOut").textContent=t;hist("Translate",q);return;}}
+  }catch(e){}
+  $("trOut").textContent=local+"\n\n(লোকাল অভিধান — অনলাইন অনুবাদ এখন পাওয়া যাচ্ছে না)";
+  hist("Translate",q);
+}
+/* PWA manifest (inline) */
+try{
+  const manifest={name:"Rahat AI",short_name:"Rahat AI",start_url:".",display:"standalone",
+    background_color:"#0b0714",theme_color:"#0b0714",
+    icons:[{src:"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%237c3aed'/%3E%3Ctext x='256' y='340' font-size='260' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'%3ER%3C/text%3E%3C/svg%3E",sizes:"512x512",type:"image/svg+xml"}]};
+  const link=document.createElement("link");link.rel="manifest";
+  link.href="data:application/manifest+json,"+encodeURIComponent(JSON.stringify(manifest));
+  document.head.appendChild(link);
+}catch(e){}
+</script>
+</body>
+</html>
