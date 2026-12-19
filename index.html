@@ -64,7 +64,7 @@ nav button.on{color:#fff}
 .note{font-size:12px;color:#9d8fc9;line-height:1.6}
 .status{font-size:13px;color:var(--gold);min-height:18px}
 </style>
-</head>
+<style>body{background:#fff!important;color:#111827!important}.card,.tool,.panel,.box,section,header,nav{background:#fff!important;color:#111827!important;border-color:#e5e7eb!important}input,textarea,select{background:#f9fafb!important;color:#111827!important;border-color:#d1d5db!important}</style></head>
 <body>
 <header>
   <div class="logo"><div class="mark">R</div>
@@ -512,5 +512,5 @@ try{
   document.head.appendChild(link);
 }catch(e){}
 </script>
-</body>
+<div id="existMascot" title="Exist" style="position:fixed;right:16px;bottom:92px;width:64px;height:64px;z-index:9999;pointer-events:none;animation:existFloat 2.2s ease-in-out infinite"><div style="width:58px;height:58px;border-radius:50% 50% 46% 46%;background:linear-gradient(145deg,#a78bfa,#ec4899);position:relative;box-shadow:0 10px 25px rgba(0,0,0,.35)"><div style="position:absolute;left:15px;top:24px;width:8px;height:12px;border-radius:50%;background:#fff"></div><div style="position:absolute;right:15px;top:24px;width:8px;height:12px;border-radius:50%;background:#fff"></div><div style="position:absolute;left:23px;top:40px;width:12px;height:6px;border-bottom:3px solid #fff;border-radius:50%"></div><div style="position:absolute;left:24px;top:-10px;width:4px;height:14px;background:#facc15;border-radius:4px;transform:rotate(12deg)"></div><div style="position:absolute;left:20px;top:-16px;width:12px;height:12px;border-radius:50%;background:#facc15"></div></div></div><style>@keyframes existFloat{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-12px) rotate(3deg)}} .exist-working #existMascot{animation-duration:.55s}</style><script>const _f=window.fetch;window.fetch=async(...a)=>{document.body.classList.add('exist-working');try{return await _f(...a)}finally{document.body.classList.remove('exist-working')}}</script></body>
 </html>
