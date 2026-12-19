@@ -64,7 +64,64 @@ nav button.on{color:#fff}
 .note{font-size:12px;color:#9d8fc9;line-height:1.6}
 .status{font-size:13px;color:var(--gold);min-height:18px}
 </style>
-<style>body{background:#fff!important;color:#111827!important}.card,.tool,.panel,.box,section,header,nav{background:#fff!important;color:#111827!important;border-color:#e5e7eb!important}input,textarea,select{background:#f9fafb!important;color:#111827!important;border-color:#d1d5db!important}</style></head>
+<style>body{background:#fff!important;color:#111827!important}.card,.tool,.panel,.box,section,header,nav{background:#fff!important;color:#111827!important;border-color:#e5e7eb!important}input,textarea,select{background:#f9fafb!important;color:#111827!important;border-color:#d1d5db!important}</style>
+<style id="exist-redesign">
+:root{--bg:#fff;--card:#fff;--card2:#fff;--line:#e7e7e7;--txt:#1f1f1f;--mut:#6b7280;--acc:#7c3aed;--acc2:#ec4899}
+*{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Bengali",sans-serif}
+body{background:#fff!important;color:#1f1f1f!important;padding-bottom:118px}
+header{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.92)!important;backdrop-filter:blur(12px);border-bottom:1px solid #eee!important;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;justify-content:space-between}
+header .badge,header .sub{display:none}
+.logo{gap:10px}.mark{width:38px;height:38px;border-radius:50%;font-size:18px;background:linear-gradient(145deg,#a78bfa,#ec4899);box-shadow:none;color:#fff}
+h1{font-size:19px;color:#111}h1 span{color:#111;-webkit-text-fill-color:#111;background:none}
+.head-btns{display:flex;gap:8px}
+.head-btns button{border:1px solid #e5e7eb;background:#fff;border-radius:999px;padding:8px 13px;font-weight:700;cursor:pointer;color:#111}
+main{max-width:780px;padding:14px 16px}
+.card{background:#fff!important;border:1px solid #e7e7e7!important;border-radius:20px;box-shadow:0 2px 14px rgba(0,0,0,.04);color:#1f1f1f!important}
+.card p,.note,.hist,label{color:#6b7280!important}
+textarea,input[type=text],select{background:#fff!important;border:1px solid #ddd!important;color:#111!important;border-radius:14px}
+.out{background:#f9fafb!important;border:1px solid #e7e7e7!important;color:#1f1f1f}
+button.btn{background:#111!important;color:#fff;border-radius:999px}
+button.ghost{background:#fff!important;border:1px solid #e5e7eb!important;color:#111!important;border-radius:999px}
+.chip{background:#fff!important;border:1px solid #e5e7eb!important;color:#374151!important;border-radius:999px;padding:9px 14px}
+.tile{background:#fff!important;border:1px solid #e7e7e7!important;color:#111!important;border-radius:16px;box-shadow:0 1px 6px rgba(0,0,0,.03)}
+.tile small{color:#6b7280!important}
+#v-chat .card{border:0!important;box-shadow:none;padding:6px 2px}
+#v-chat .card>h2,#v-chat .card>p{display:none}
+#greeting{text-align:center;padding:9vh 8px 22px}
+#greeting .orb{width:64px;height:64px;margin:0 auto 16px;border-radius:50% 50% 46% 46%;background:linear-gradient(145deg,#a78bfa,#ec4899);position:relative;animation:existFloat 2.4s ease-in-out infinite}
+#greeting .orb:before,#greeting .orb:after{content:"";position:absolute;top:26px;width:8px;height:12px;border-radius:50%;background:#fff}
+#greeting .orb:before{left:17px}#greeting .orb:after{right:17px}
+#greeting h2{font-size:30px;font-weight:650;margin:0 0 8px;color:#111}
+#greeting p{color:#6b7280;margin:0}
+#v-chat .chips{justify-content:center;margin:16px 0 8px}
+.chat{gap:16px;padding:10px 2px}
+.msg{max-width:82%;font-size:16px;line-height:1.65}
+.msg.me{align-self:flex-end;background:#f3f4f6;color:#111;border-radius:20px;border-bottom-right-radius:6px;padding:11px 15px}
+.msg.ai{align-self:flex-start;background:transparent;border:0;color:#1f1f1f;padding:2px 4px;max-width:94%}
+#composer{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));width:min(760px,calc(100% - 24px));z-index:50;background:#fff;border:1px solid #e2e2e2;border-radius:28px;box-shadow:0 8px 32px rgba(0,0,0,.10);display:flex;align-items:flex-end;gap:6px;padding:8px}
+#composer #chatIn{flex:1;border:0!important;margin:0;padding:10px 6px;min-height:42px;max-height:140px;resize:none;font-size:16px;outline:none;background:transparent!important}
+.cbtn{width:42px;height:42px;flex:0 0 42px;border-radius:50%;border:0;cursor:pointer;font-size:20px;display:grid;place-items:center}
+#plusBtn{background:#f3f4f6;color:#111}
+#composer .ghost{width:42px;height:42px;flex:0 0 42px;border-radius:50%!important;padding:0;margin:0;font-size:0}
+#composer .ghost:after{content:"🎙️";font-size:19px}
+#composer .btn{width:42px;height:42px;flex:0 0 42px;border-radius:50%!important;padding:0;margin:0;font-size:0;background:#111!important}
+#composer .btn:after{content:"↑";font-size:21px;color:#fff}
+#chatStatus{text-align:center}
+#overlay{position:fixed;inset:0;background:rgba(0,0,0,.28);z-index:58;opacity:0;pointer-events:none;transition:.25s}
+#overlay.open{opacity:1;pointer-events:auto}
+#drawer{position:fixed;left:50%;transform:translate(-50%,106%);bottom:0;width:min(780px,100%);max-height:86vh;overflow:auto;z-index:60;background:#fff;border-radius:26px 26px 0 0;box-shadow:0 -12px 44px rgba(0,0,0,.18);transition:transform .3s ease;padding:12px 16px calc(22px + env(safe-area-inset-bottom))}
+#drawer.open{transform:translate(-50%,0)}
+#drawer .grab{width:44px;height:5px;border-radius:99px;background:#ddd;margin:2px auto 14px}
+#drawer h3{margin:16px 2px 10px;font-size:16px}
+#drawer .grid{grid-template-columns:repeat(3,1fr);gap:10px}
+@media(max-width:520px){#drawer .grid{grid-template-columns:repeat(2,1fr)}}
+#drawer .settings{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+nav#nav{display:none!important}
+.backbtn{border:0;background:#f3f4f6;border-radius:999px;padding:9px 15px;font-weight:700;cursor:pointer;margin-bottom:12px;color:#111}
+#existMascot{right:14px!important;bottom:104px!important;transform:scale(.72);transform-origin:bottom right}
+body[data-view]:not([data-view="chat"]) #composer{display:none}
+body[data-view]:not([data-view="chat"]) #existMascot{display:none}
+</style></head>
 <body>
 <header>
   <div class="logo"><div class="mark">E</div>
@@ -856,5 +913,74 @@ function renderDashboard(){const box=$("dashOut");if(!box)return;
   if(a&&a.goal){$("agentGoal").value=a.goal;agentChecklist=a.steps||[];renderAgentSteps();}}catch(e){}
  renderDashboard();})();
 </script>
-<div id="existMascot" title="Exist" style="position:fixed;right:16px;bottom:92px;width:64px;height:64px;z-index:9999;pointer-events:none;animation:existFloat 2.2s ease-in-out infinite"><div style="width:58px;height:58px;border-radius:50% 50% 46% 46%;background:linear-gradient(145deg,#a78bfa,#ec4899);position:relative;box-shadow:0 10px 25px rgba(0,0,0,.35)"><div style="position:absolute;left:15px;top:24px;width:8px;height:12px;border-radius:50%;background:#fff"></div><div style="position:absolute;right:15px;top:24px;width:8px;height:12px;border-radius:50%;background:#fff"></div><div style="position:absolute;left:23px;top:40px;width:12px;height:6px;border-bottom:3px solid #fff;border-radius:50%"></div><div style="position:absolute;left:24px;top:-10px;width:4px;height:14px;background:#facc15;border-radius:4px;transform:rotate(12deg)"></div><div style="position:absolute;left:20px;top:-16px;width:12px;height:12px;border-radius:50%;background:#facc15"></div></div></div><style>@keyframes existFloat{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-12px) rotate(3deg)}} .exist-working #existMascot{animation-duration:.55s}</style><script>const _f=window.fetch;window.fetch=async(...a)=>{document.body.classList.add('exist-working');try{return await _f(...a)}finally{document.body.classList.remove('exist-working')}}</script></body>
+<div id="existMascot" title="Exist" style="position:fixed;right:16px;bottom:92px;width:64px;height:64px;z-index:9999;pointer-events:none;animation:existFloat 2.2s ease-in-out infinite"><div style="width:58px;height:58px;border-radius:50% 50% 46% 46%;background:linear-gradient(145deg,#a78bfa,#ec4899);position:relative;box-shadow:0 10px 25px rgba(0,0,0,.35)"><div style="position:absolute;left:15px;top:24px;width:8px;height:12px;border-radius:50%;background:#fff"></div><div style="position:absolute;right:15px;top:24px;width:8px;height:12px;border-radius:50%;background:#fff"></div><div style="position:absolute;left:23px;top:40px;width:12px;height:6px;border-bottom:3px solid #fff;border-radius:50%"></div><div style="position:absolute;left:24px;top:-10px;width:4px;height:14px;background:#facc15;border-radius:4px;transform:rotate(12deg)"></div><div style="position:absolute;left:20px;top:-16px;width:12px;height:12px;border-radius:50%;background:#facc15"></div></div></div><style>@keyframes existFloat{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-12px) rotate(3deg)}} .exist-working #existMascot{animation-duration:.55s}</style><script>const _f=window.fetch;window.fetch=async(...a)=>{document.body.classList.add('exist-working');try{return await _f(...a)}finally{document.body.classList.remove('exist-working')}}</script>
+<script id="exist-redesign-js">
+(function(){
+ const $=id=>document.getElementById(id);
+ document.body.dataset.view="chat";
+ /* header buttons */
+ const hb=document.createElement("div");hb.className="head-btns";
+ hb.innerHTML='<button type="button" id="newChatBtn">＋ New</button><button type="button" id="toolsBtn">Tools</button>';
+ document.querySelector("header").appendChild(hb);
+ /* drawer + overlay */
+ const ov=document.createElement("div");ov.id="overlay";
+ const dr=document.createElement("div");dr.id="drawer";
+ dr.innerHTML='<div class="grab"></div><h3>Tools</h3><div id="drawerTools"></div><h3>Settings</h3><div class="settings" id="drawerSettings"></div><div id="drawerExtra"></div>';
+ document.body.appendChild(ov);document.body.appendChild(dr);
+ const openDrawer=o=>{dr.classList.toggle("open",o);ov.classList.toggle("open",o);};
+ window.openExistDrawer=openDrawer;
+ ov.onclick=()=>openDrawer(false);
+ $("toolsBtn").onclick=()=>openDrawer(true);
+ /* move home tool grid + history into drawer */
+ const home=$("v-home"), grid=home.querySelector(".grid");
+ if(grid)$("drawerTools").appendChild(grid);
+ home.querySelectorAll(".card").forEach(c=>$("drawerExtra").appendChild(c));
+ /* move language/voice controls from header into drawer settings */
+ const headGrid=document.querySelector("header > div[style]");
+ if(headGrid){while(headGrid.firstChild)$("drawerSettings").appendChild(headGrid.firstChild);headGrid.remove();}
+ /* chat greeting + chips */
+ const chatCard=document.querySelector("#v-chat .card"), chatBox=$("chatBox");
+ const greet=document.createElement("div");greet.id="greeting";
+ greet.innerHTML='<div class="orb"></div><h2>How can I help?</h2><p>Ask anything, in any language — or tap + for tools.</p>';
+ chatCard.insertBefore(greet,chatBox);
+ const chips=chatCard.querySelector(".chips");
+ if(chips){chatCard.insertBefore(chips,chatBox);
+   [["✨ Give me a business idea","Give me a business idea"],["🎨 Make an image","Make an image for me"],["✍️ Write a caption","Write a Facebook caption about success"]].reverse().forEach(([label,q])=>{
+     const b=document.createElement("button");b.className="chip";b.textContent=label;b.onclick=()=>askChip(q);chips.insertBefore(b,chips.firstChild);});}
+ /* remove initial canned greeting bubble; center greeting replaces it */
+ if(chatBox.firstChild&&/Hello Rahat/.test(chatBox.firstChild.textContent))chatBox.firstChild.remove();
+ const syncGreet=()=>{greet.style.display=chatBox.children.length?"none":"block";if(chips)chips.style.display=chatBox.children.length?"none":"flex";};
+ new MutationObserver(syncGreet).observe(chatBox,{childList:true});syncGreet();
+ $("newChatBtn").onclick=()=>{chatBox.innerHTML="";syncGreet();go("chat");$("chatIn").focus();};
+ /* composer pill: + tools, input, mic, send */
+ const comp=document.createElement("div");comp.id="composer";
+ const plus=document.createElement("button");plus.id="plusBtn";plus.className="cbtn";plus.type="button";plus.textContent="+";plus.title="Tools";
+ plus.onclick=()=>openDrawer(true);
+ const chatIn=$("chatIn");chatIn.placeholder="Message Exist…";chatIn.rows=1;
+ const row=chatCard.querySelector(".row");
+ const sendBtn=row?row.querySelector(".btn"):null, micBtn=row?row.querySelector(".ghost"):null;
+ comp.appendChild(plus);comp.appendChild(chatIn);
+ if(micBtn)comp.appendChild(micBtn);
+ if(sendBtn)comp.appendChild(sendBtn);
+ document.body.appendChild(comp);
+ if(row)row.remove();
+ const deep=$("deepThink");if(deep&&deep.closest("label"))$("drawerExtra").appendChild(deep.closest("label"));
+ chatIn.addEventListener("input",()=>{chatIn.style.height="auto";chatIn.style.height=Math.min(chatIn.scrollHeight,140)+"px";});
+ chatIn.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendChat();}});
+ /* back buttons on tool views */
+ document.querySelectorAll(".view").forEach(v=>{
+   if(v.id==="v-chat"||v.id==="v-home")return;
+   const b=document.createElement("button");b.className="backbtn";b.textContent="‹ Chat";b.onclick=()=>go("chat");
+   v.insertBefore(b,v.firstChild);});
+ /* go(): chat-first, home opens drawer */
+ const origGo=window.go;
+ window.go=function(v){
+   openDrawer(false);
+   if(v==="home"){v="chat";origGo("chat");document.body.dataset.view="chat";openDrawer(true);return;}
+   origGo(v);document.body.dataset.view=v;
+ };
+ document.querySelectorAll(".view").forEach(s=>s.classList.remove("on"));
+ $("v-chat").classList.add("on");
+})();
+</script></body>
 </html>
