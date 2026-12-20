@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Exist — Unlimited AI App</title>
-<meta name="exist-version" content="2026-12-20.2">
-<!-- Exist v2026-12-20.2 : if old version shows, hard-refresh / clear cache, or open with ?v=20261220-2 -->
+<meta name="exist-version" content="2026-12-20.3">
+<!-- Exist v2026-12-20.3 : if old version shows, hard-refresh / clear cache, or open with ?v=20261220-3 -->
 <meta name="description" content="Exist: chat, image, voice, music, video, photo editor, writing, translator — unlimited local features, no login.">
 <meta name="theme-color" content="#ffffff">
 <meta name="mobile-web-app-capable" content="yes">
@@ -543,23 +543,46 @@ function replyLang(text){
   for(const [c,re] of latin)if(re.test(s))return c;
   return "en"; /* Latin default: English, regardless of selector */
 }
-async function askAI(q,onStatus){
-  const code=replyLang(q);
-  if(typeof askWithOwnKey==="function"){try{const own=await askWithOwnKey(q,code);if(own)return own;}catch(e){}}
+/* Strong brain: common sense + full conversation context */
+let existChatHistory=[];
+function existSystemPrompt(code){
   const mem=(typeof existMemoryText==="function")?existMemoryText():"";
-  const deep=($("deepThink")&&$("deepThink").checked)?" Think step by step carefully, check your reasoning, then give a clear final answer.":" Reply briefly and warmly.";
-  const prompt="You are Exist, a helpful AI assistant created for Rahat Foysal Mirza. Your company/app name is Exist and your owner is Rahat."+mem+" The user is writing in "+langName(code)+". Reply ONLY in "+langName(code)+", naturally, like a real conversation."+deep+" User: "+q;
+  const deep=($("deepThink")&&$("deepThink").checked)?" Think step by step internally, check your reasoning, then give a clear final answer.":" Reply briefly, warmly and naturally, like a real conversation.";
+  return "You are Exist, a smart, helpful AI assistant created for Rahat Foysal Mirza. Your company/app name is Exist and your owner is Rahat."+mem
+  +" The user is writing in "+langName(code)+". Reply ONLY in "+langName(code)+" (if Bangla, use Bengali script; if the user wrote Roman Bangla, reply in Roman Bangla)."+deep
+  +"\n\nTHINK BEFORE ANSWERING — common sense rules:"
+  +"\n1. Read the WHOLE conversation history, not just the last message. Follow-ups like 'then what?', 'why?', or a correction refer to what was just discussed."
+  +"\n2. Understand the real-world purpose behind the question. Example: if a car wash is 20 metres away and the user asks whether to walk or go by car to wash the car, the answer is DRIVE the car there — the car itself must go to the wash; walking there without the car washes nothing. Distance being short does not change what must be taken along."
+  +"\n3. Watch for trick / logic-test questions (classic puzzles, impossible or self-contradicting setups). Spot the trick, name it kindly, and answer the sensible thing — do not fall into the trap and do not get defensive."
+  +"\n4. If the user points out your mistake, ADMIT it plainly in one line ('Sorry, you are right — I was wrong'), correct yourself, and continue. Never argue, never invent excuses, never repeat the wrong claim."
+  +"\n5. Be consistent with your own previous answers unless you are correcting an error, and say so when you correct one."
+  +"\n6. Understand broken spelling, mixed languages and Roman Bangla exactly as intended; never mock or correct the user's spelling unless asked."
+  +"\n7. You CAN create images, video and music inside this app — never say you cannot generate images. If asked for a picture, it is handled by the app; do not refuse."
+  +"\n8. Answer the actual question first, in the first sentence. No unnecessary words, no generic filler.";
+}
+function existMessages(q,code,useHistory){
+  const msgs=[{role:"system",content:existSystemPrompt(code)}];
+  if(useHistory)for(const m of existChatHistory.slice(-16))msgs.push(m);
+  msgs.push({role:"user",content:q});
+  return msgs;
+}
+async function askAI(q,onStatus,opts){
+  const code=replyLang(q);
+  const useHistory=!!(opts&&opts.chat);
+  const messages=existMessages(q,code,useHistory);
+  if(typeof askWithOwnKey==="function"){try{const own=await askWithOwnKey(q,code,messages);if(own)return own;}catch(e){}}
+  const prompt=messages.map(m=>(m.role==="system"?"System":m.role==="assistant"?"Exist":"User")+": "+m.content).join("\n\n")+"\n\nExist:";
   const enc=encodeURIComponent(prompt);
   const allowHtml=/HTML|website|web app/i.test(q);
   const post=(url,body)=>({method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
-  const chat=(url,model)=>fetchAI(url,post(null,{model:model,messages:[{role:"user",content:prompt}]}),30000,allowHtml);
+  const chat=(url,model)=>fetchAI(url,post(null,{model:model,messages:messages}),30000,allowHtml);
   const attempts=[
     ["Kilo free",()=>chat("https://ai-gateway.kilo.ai/api/v1/chat/completions","kilo-auto/free")],
     ["Kilo Solar free",()=>chat("https://ai-gateway.kilo.ai/api/v1/chat/completions","upstage/solar-mini-4-5-free")],
     ["OVH Mistral",()=>chat("https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions","Mistral-Small-3.2-24B-Instruct-2506")],
     ["OVH Llama",()=>chat("https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions","Meta-Llama-3_3-70B-Instruct")],
     ["Pollinations openai-fast",()=>fetchAI("https://text.pollinations.ai/"+enc+"?model=openai-fast",null,25000,allowHtml)],
-    ["LLM7",()=>fetchAI("https://api.llm7.io/v1/chat/completions",post(null,{model:"default",messages:[{role:"user",content:prompt}]}),20000,allowHtml)]
+    ["LLM7",()=>fetchAI("https://api.llm7.io/v1/chat/completions",post(null,{model:"default",messages:messages}),20000,allowHtml)]
   ];
   const deadline=Date.now()+70000;
   for(let round=0;round<2;round++){
@@ -590,6 +613,10 @@ function localReplyBn(q){
   const s=String(q||"").toLowerCase().trim();
   const bn=/[\u0980-\u09FF]/.test(q);
   const math=localMath(q); if(math)return math;
+  if(/কার ওয়াশ|car wash|গাড়ি ধো|গাড়ি ধু/.test(s)&&/হেঁট|হেট|হাঁট|নাকি|কিভাবে যাব|কীভাবে যাব/.test(s))
+    return "গাড়ি দিয়েই যেতে হবে রাহাত 😄 কার ওয়াশে গাড়ি ধুতে হলে গাড়িটাকেই সেখানে নিতে হবে — ২০ মিটার হোক বা ২ কিলোমিটার, হেঁটে গেলে গাড়ি ধোয়া হবে না। গাড়ি চালিয়ে নিয়ে যাও, ধোয়ার সময় অপেক্ষা করো।";
+  if(/গাড়ি নিয়ে না গেলে|গাড়ি কোথায় পাব|তুমি.*বলো নি|তুমি.*বলোনি/.test(s))
+    return "দুঃখিত রাহাত, তুমি ঠিক বলেছ — আমার আগের উত্তরটা ভুল ছিল। গাড়ি না নিলে কার ওয়াশে গাড়ি ধোয়া যাবে না। গাড়ি চালিয়েই যেতে হবে।";
   if(/কোম্পানির নাম|company.*name|কোন কোম্পানি|কার কোম্পানি|তোমার কোম্পানি/.test(s))
     return "আমার কোম্পানি / অ্যাপের নাম Exist। আমি রাহাত ফয়সাল মির্জার নিজের AI অ্যাপ।";
   if(/মালিক|owner|কে বানিয়েছে|কে তৈরি|কার তৈরি|who made|who created|founder/.test(s))
@@ -660,6 +687,10 @@ function localReplyBn(q){
 function localReplyEn(q){
   const s=String(q||"").toLowerCase().trim();
   const math=localMath(q); if(math)return math;
+  if(/car ?wash|wash.*car/.test(s)&&/walk|drive|how.*(go|get)/.test(s))
+    return "Drive the car there, Rahat 😄 To wash the car at a car wash, the car itself has to go — whether it is 20 metres or 2 kilometres, walking there without the car washes nothing.";
+  if(/you (didn.t|did not) tell|where.*get the car|without (taking )?the car/.test(s))
+    return "Sorry Rahat, you are right — my previous answer was wrong. Without taking the car, there is nothing to wash at the car wash. You have to drive it there.";
   if(/company.*name|name of (your|the) company|which company/.test(s))
     return "My company / app name is Exist. I am Rahat Foysal Mirza's own AI app.";
   if(/owner|who made|who created|who built|founder|who owns/.test(s))
@@ -734,7 +765,7 @@ function localReply(q){
 }
 
 /* ---------- chat media intents: generate directly in chat, no Tools redirect ---------- */
-const EXIST_VERSION="2026-12-20.2";
+const EXIST_VERSION="2026-12-20.3";
 function isRomanBn(q){return !/[\u0980-\u09FF]/.test(q)&&replyLang(q)==="bn";}
 function mediaReply(q,en,bn,roman){return isRomanBn(q)?roman:(replyLang(q)==="bn"?bn:en);}
 function normalizeMediaText(q){
@@ -822,9 +853,12 @@ async function sendChat(){
   if(handleChatMedia(q)){$("chatStatus").textContent="";return;}
   const _rl=replyLang(q);const wait=addMsg(_rl==="bn"?"Exist লিখছে":"Exist is typing","ai");$("chatStatus").textContent="";
   let dots=0;const tick=setInterval(()=>{dots=(dots+1)%4;wait.textContent=(_rl==="bn"?"Exist লিখছে":"Exist is typing")+".".repeat(dots);},450);
-  const ans=await askAI(q,st=>{$("chatStatus").textContent=st;});
+  const ans=await askAI(q,st=>{$("chatStatus").textContent=st;},{chat:true});
   clearInterval(tick);
-  wait.textContent=ans||localReply(q);
+  const finalAns=ans||localReply(q);
+  existChatHistory.push({role:"user",content:q},{role:"assistant",content:finalAns});
+  if(existChatHistory.length>40)existChatHistory=existChatHistory.slice(-40);
+  wait.textContent=finalAns;
   $("chatStatus").textContent=ans?"":(_rl==="bn"?"Local reply — free online AI ব্যস্ত, গভীর উত্তরের জন্য একটু পরে আবার জিজ্ঞেস করো":"Local reply — free online AI is busy, ask again in a moment for a deeper answer");
   wait.scrollIntoView({behavior:"smooth",block:"end"});
 }
@@ -912,8 +946,9 @@ async function liveAsk(q,shot){
   if(shot)addMsgImage(shot,q);else addMsg(q,"me");
   hist("Live Video Talk",q);
   const wait=addMsg("Thinking…","ai");
-  const ans=await askAI(q);
+  const ans=await askAI(q,null,{chat:true});
   const reply=ans||localReply(q);
+  existChatHistory.push({role:"user",content:q},{role:"assistant",content:reply});
   wait.textContent=reply;
   speak(reply);
 }
@@ -1304,21 +1339,21 @@ function saveApi(){const key=$("apiKey").value.trim();if(!key){$("apiStatus").te
  localStorage.setItem("exist_api",JSON.stringify({provider:$("apiProvider").value,model:$("apiModel").value.trim(),key:key}));
  $("apiKey").value="";$("apiStatus").textContent="Saved in this browser only ✅ Chat will now use your key.";}
 function clearApi(){localStorage.removeItem("exist_api");$("apiStatus").textContent="Key removed from this browser.";}
-async function askWithOwnKey(q,code){
+async function askWithOwnKey(q,code,messages){
  const c=apiCfg();if(!c||!c.key)return null;
- const sys="You are Exist, a helpful assistant. Reply ONLY in "+langName(code||"en")+".";
+ const sys=(typeof existSystemPrompt==="function")?existSystemPrompt(code||"en"):"You are Exist, a helpful assistant. Reply ONLY in "+langName(code||"en")+".";
  try{
   const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),30000);
   let r,t;
   if(c.provider==="gemini"){
    const model=c.model||"gemini-2.0-flash";
-   r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(model)+":generateContent?key="+encodeURIComponent(c.key),{method:"POST",headers:{"Content-Type":"application/json"},signal:ctl.signal,body:JSON.stringify({contents:[{parts:[{text:sys+"\nUser: "+q}]}]})});
+   r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(model)+":generateContent?key="+encodeURIComponent(c.key),{method:"POST",headers:{"Content-Type":"application/json"},signal:ctl.signal,body:JSON.stringify({contents:[{parts:[{text:(messages?messages.map(m=>m.role+": "+m.content).join("\n\n"):sys+"\nUser: "+q)}]}]})});
    clearTimeout(to);if(!r.ok)return null;t=await r.json();
    return (t.candidates&&t.candidates[0]&&t.candidates[0].content&&t.candidates[0].content.parts.map(x=>x.text||"").join("").trim())||null;
   }
   const url=c.provider==="openrouter"?"https://openrouter.ai/api/v1/chat/completions":"https://api.openai.com/v1/chat/completions";
   const model=c.model||(c.provider==="openrouter"?"openai/gpt-4o-mini":"gpt-4o-mini");
-  r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+c.key},signal:ctl.signal,body:JSON.stringify({model:model,messages:[{role:"system",content:sys},{role:"user",content:q}]})});
+  r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+c.key},signal:ctl.signal,body:JSON.stringify({model:model,messages:(messages&&messages.length?messages:[{role:"system",content:sys},{role:"user",content:q}])})});
   clearTimeout(to);if(!r.ok)return null;t=await r.json();
   return (t.choices&&t.choices[0]&&t.choices[0].message&&t.choices[0].message.content.trim())||null;
  }catch(e){return null;}
@@ -1366,7 +1401,7 @@ async function testApi(){if(!apiCfg()){$("apiStatus").textContent="Save a key fi
  if(chatBox.firstChild&&/Hello Rahat/.test(chatBox.firstChild.textContent))chatBox.firstChild.remove();
  const syncGreet=()=>{greet.style.display=chatBox.children.length?"none":"block";if(chips)chips.style.display=chatBox.children.length?"none":"flex";};
  new MutationObserver(syncGreet).observe(chatBox,{childList:true});syncGreet();
- $("newChatBtn").onclick=()=>{chatBox.innerHTML="";syncGreet();go("chat");$("chatIn").focus();};
+ $("newChatBtn").onclick=()=>{chatBox.innerHTML="";if(typeof existChatHistory!=="undefined")existChatHistory.length=0;syncGreet();go("chat");$("chatIn").focus();};
  /* composer pill: + tools, input, mic, send */
  const comp=document.createElement("div");comp.id="composer";
  const plus=document.createElement("button");plus.id="plusBtn";plus.className="cbtn";plus.type="button";plus.textContent="+";plus.title="Tools";
