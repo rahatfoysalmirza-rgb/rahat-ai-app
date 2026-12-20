@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Exist — Unlimited AI App</title>
-<meta name="exist-version" content="2026-12-20.1">
-<!-- Exist v2026-12-20.1 : if old version shows, hard-refresh / clear cache, or open with ?v=20261220-1 -->
+<meta name="exist-version" content="2026-12-20.2">
+<!-- Exist v2026-12-20.2 : if old version shows, hard-refresh / clear cache, or open with ?v=20261220-2 -->
 <meta name="description" content="Exist: chat, image, voice, music, video, photo editor, writing, translator — unlimited local features, no login.">
 <meta name="theme-color" content="#ffffff">
 <meta name="mobile-web-app-capable" content="yes">
@@ -734,13 +734,21 @@ function localReply(q){
 }
 
 /* ---------- chat media intents: generate directly in chat, no Tools redirect ---------- */
-const EXIST_VERSION="2026-12-20.1";
+const EXIST_VERSION="2026-12-20.2";
 function isRomanBn(q){return !/[\u0980-\u09FF]/.test(q)&&replyLang(q)==="bn";}
 function mediaReply(q,en,bn,roman){return isRomanBn(q)?roman:(replyLang(q)==="bn"?bn:en);}
+function normalizeMediaText(q){
+  let s=String(q||"").toLowerCase();
+  // typo / glued-word tolerance: "apic" = a pic, "artapic", common misspellings
+  s=s.replace(/\bapic\b/g,"a pic").replace(/\bartapic\b/g,"art a pic").replace(/\b(draw|art|make|create)(a|an)(pic|picture|image|photo)\b/g,"$1 $2 $3")
+     .replace(/\b(pik|picc|pictur|imge|imag|foto|photu)\b/g,"pic").replace(/\b(drow|drw|draww|sketc|paintt)\b/g,"draw")
+     .replace(/\b(enternce|entrence|enterence|entering|enter|geting|getting)\b/g,"entering");
+  return s;
+}
 function chatMediaIntent(q){
-  const s=String(q||"").toLowerCase();
+  const s=normalizeMediaText(q);
   // Roman Bangla requests often end in koro/ako/dao, e.g. "Ekta gramer pic art koro", "chobi ako"
-  const make=/\b(make|create|generate|draw|paint|sketch|design|show|banaw|banao|baniye|banai|bana|dao|de|chai|koro|kor|kore|ako|anke|eke|dekhao|daw)\b|বানাও|বানিয়ে|বানাই|তৈরি|দাও|চাই|এঁকে|আঁকো|আঁক|করো|করে দাও|দেখাও/.test(s);
+  const make=/^\s*(art|draw|paint|sketch)\b|\b(art a|art an|draw a|draw an|make|create|generate|draw|paint|sketch|design|show|banaw|banao|baniye|banai|bana|dao|de|chai|koro|kor|kore|ako|anke|eke|dekhao|daw)\b|বানাও|বানিয়ে|বানাই|তৈরি|দাও|চাই|এঁকে|আঁকো|আঁক|করো|করে দাও|দেখাও/.test(s);
   const imageNoun=/\b(image|picture|pic|photo|drawing|art|poster|logo|chobi|chhobi|sobir|chobir)\b|ছবি|ফটো|পোস্টার|লোগো/.test(s);
   const videoNoun=/\b(video|movie|clip)\b|ভিডিও/.test(s);
   const musicNoun=/\b(music|song|tune|gaan|gan)\b|গান|মিউজিক|সুর/.test(s);
@@ -755,7 +763,7 @@ function chatMediaIntent(q){
   return null;
 }
 function mediaPrompt(q,kind){
-  let t=String(q||"").trim();
+  let t=normalizeMediaText(q).trim();
   const yourPic=/\b(tumar|tomar|your|nijer)\b.*\b(pic|picture|photo|image)\b|তোমার.*ছবি|নিজের.*ছবি/i.test(t);
   if(kind==="image"&&yourPic)return "cute friendly AI mascot portrait of Exist, a round purple-pink gradient orb character with big eyes, small smile and a golden antenna, premium app mascot, white background, digital art";
   const sceneMap={gramer:"beautiful Bangladeshi village scene with green fields, a river, trees and rural houses",gram:"beautiful Bangladeshi village scene with green fields, a river, trees and rural houses",village:"beautiful village scene",nodi:"river",nodir:"river",pahar:"mountains",pahare:"in the mountains",somudro:"sea beach",shomudro:"sea beach",sohor:"city",shohor:"city",bazar:"vibrant Bangladeshi market",masjid:"beautiful mosque",bari:"house",bagan:"garden",ful:"flowers",gach:"trees",akash:"sky",surjo:"sun",chand:"moon",bristi:"rain",borsha:"monsoon rain",haor:"wetland haor landscape",char:"river island char land"};
