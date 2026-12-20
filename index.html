@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Exist — Unlimited AI App</title>
-<meta name="exist-version" content="2026-12-19.2">
-<!-- Exist v2026-12-19.2 : if old version shows, hard-refresh / clear cache, or open with ?v=20261219-2 -->
+<meta name="exist-version" content="2026-12-20.1">
+<!-- Exist v2026-12-20.1 : if old version shows, hard-refresh / clear cache, or open with ?v=20261220-1 -->
 <meta name="description" content="Exist: chat, image, voice, music, video, photo editor, writing, translator — unlimited local features, no login.">
 <meta name="theme-color" content="#ffffff">
 <meta name="mobile-web-app-capable" content="yes">
@@ -734,25 +734,40 @@ function localReply(q){
 }
 
 /* ---------- chat media intents: generate directly in chat, no Tools redirect ---------- */
-const EXIST_VERSION="2026-12-19.2";
+const EXIST_VERSION="2026-12-20.1";
 function isRomanBn(q){return !/[\u0980-\u09FF]/.test(q)&&replyLang(q)==="bn";}
 function mediaReply(q,en,bn,roman){return isRomanBn(q)?roman:(replyLang(q)==="bn"?bn:en);}
 function chatMediaIntent(q){
   const s=String(q||"").toLowerCase();
-  const make=/\b(make|create|generate|draw|banaw|banao|baniye|banai|bana|dao|de|chai)\b|বানাও|বানিয়ে|বানাই|তৈরি|দাও|চাই|এঁকে|আঁক/.test(s);
-  if(!make)return null;
-  if(/\b(video|movie|clip)\b|ভিডিও/.test(s))return "video";
-  if(/\b(music|song|tune|gaan)\b|গান|মিউজিক|সুর/.test(s))return "music";
-  if(/\b(image|picture|pic|photo|drawing|art|poster|logo)\b|ছবি|ফটো|পোস্টার|লোগো/.test(s))return "image";
+  // Roman Bangla requests often end in koro/ako/dao, e.g. "Ekta gramer pic art koro", "chobi ako"
+  const make=/\b(make|create|generate|draw|paint|sketch|design|show|banaw|banao|baniye|banai|bana|dao|de|chai|koro|kor|kore|ako|anke|eke|dekhao|daw)\b|বানাও|বানিয়ে|বানাই|তৈরি|দাও|চাই|এঁকে|আঁকো|আঁক|করো|করে দাও|দেখাও/.test(s);
+  const imageNoun=/\b(image|picture|pic|photo|drawing|art|poster|logo|chobi|chhobi|sobir|chobir)\b|ছবি|ফটো|পোস্টার|লোগো/.test(s);
+  const videoNoun=/\b(video|movie|clip)\b|ভিডিও/.test(s);
+  const musicNoun=/\b(music|song|tune|gaan|gan)\b|গান|মিউজিক|সুর/.test(s);
+  // Implicit short requests with no verb: "ekta gramer pic", "gramer chobi", "pic art"
+  const implicitImage=imageNoun&&(/\b(ekta|akta|ekti)\b|একটা/.test(s)||/\b(pic|chobi|chhobi|photo|image)\s+(art|ako|banaw|koro)\b/.test(s)||/\b(gramer|gram|village)\s+(pic|chobi|chhobi|photo|image|art)\b/.test(s))&&!/\b(ki|kemon|keno|kothay|how|what|why)\b|কী|কেমন|কেন/.test(s);
+  if(!make&&!implicitImage)return null;
+  if(videoNoun&&(make||implicitImage))return "video";
+  if(musicNoun&&make)return "music";
+  if(imageNoun&&(make||implicitImage))return "image";
+  // "art koro" / "ako" alone (no pic word) is still a drawing request
+  if(/\b(art|drawing)\s+(koro|kor|banaw|dao)\b|\bako\b|আঁকো/.test(s))return "image";
   return null;
 }
 function mediaPrompt(q,kind){
   let t=String(q||"").trim();
   const yourPic=/\b(tumar|tomar|your|nijer)\b.*\b(pic|picture|photo|image)\b|তোমার.*ছবি|নিজের.*ছবি/i.test(t);
   if(kind==="image"&&yourPic)return "cute friendly AI mascot portrait of Exist, a round purple-pink gradient orb character with big eyes, small smile and a golden antenna, premium app mascot, white background, digital art";
-  t=t.replace(/\b(please|about|make|create|generate|draw|an|a|the|image|picture|pic|photo|drawing|art|poster|logo|video|movie|clip|music|song|tune|gaan|for me|for|of|banaw|banao|baniye dao|baniye|banai|bana|dao|de|chai|tumar|tomar|amar|nijer|ekta|akta)\b/gi," ")
-     .replace(/ছবি|ফটো|ভিডিও|গান|মিউজিক|বানাও|বানিয়ে দাও|বানিয়ে|তৈরি করো|তৈরি|দাও|চাই|একটা|আমার|তোমার|নিজের|এঁকে দাও|আঁকো/g," ")
+  const sceneMap={gramer:"beautiful Bangladeshi village scene with green fields, a river, trees and rural houses",gram:"beautiful Bangladeshi village scene with green fields, a river, trees and rural houses",village:"beautiful village scene",nodi:"river",nodir:"river",pahar:"mountains",pahare:"in the mountains",somudro:"sea beach",shomudro:"sea beach",sohor:"city",shohor:"city",bazar:"vibrant Bangladeshi market",masjid:"beautiful mosque",bari:"house",bagan:"garden",ful:"flowers",gach:"trees",akash:"sky",surjo:"sun",chand:"moon",bristi:"rain",borsha:"monsoon rain",haor:"wetland haor landscape",char:"river island char land"};
+  const sceneWords=t.toLowerCase().match(/[a-z]+/g)||[];
+  const scenes=sceneWords.filter(w=>sceneMap[w]).map(w=>sceneMap[w]);
+  t=t.replace(/\b(please|about|make|create|generate|draw|paint|sketch|design|show|an|a|the|image|picture|pic|photo|drawing|art|poster|logo|video|movie|clip|music|song|tune|gaan|gan|for me|for|of|banaw|banao|baniye dao|baniye|banai|bana|dao|de|chai|koro|kor|kore dao|kore|ako|anke|eke dao|eke|dekhao|chobi|chhobi|tumar|tomar|amar|nijer|ekta|akta|ekti)\b/gi," ")
+     .replace(/ছবি|ফটো|ভিডিও|গান|মিউজিক|বানাও|বানিয়ে দাও|বানিয়ে|তৈরি করো|তৈরি|দাও|চাই|একটা|আমার|তোমার|নিজের|এঁকে দাও|আঁকো|করো/g," ")
      .replace(/\s+/g," ").trim();
+  if(kind==="image"&&scenes.length){
+    const rest=t.replace(new RegExp("\\b("+Object.keys(sceneMap).join("|")+")\\b","gi")," ").replace(/\s+/g," ").trim();
+    return [...new Set(scenes)].join(", ")+(rest&&rest.length>2?", "+rest:"")+", digital art, detailed, premium quality";
+  }
   if(!t||t.length<3)return kind==="image"?"beautiful colorful digital artwork, premium quality, detailed":(kind==="video"?"Exist":"happy");
   return t;
 }
